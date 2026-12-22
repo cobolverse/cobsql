@@ -1,0 +1,87 @@
+      * TC-RUN-010 to TC-RUN-016: cursors.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CURSORS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  LOW-KEY         PIC 9(4).
+       01  KEY-1           PIC 9(4).
+       01  KEY-2           PIC 9(4).
+       01  AMOUNT          PIC S9(5)V99 COMP-3.
+       01  ROWS-READ       PIC 9(5).
+       01  I               PIC 9(4).
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           EXEC SQL DROP TABLE IF EXISTS t END-EXEC
+           EXEC SQL CREATE TABLE t (k INTEGER, a DECIMAL(9,2)) END-EXEC
+           PERFORM VARYING I FROM 1 BY 1 UNTIL I > 250
+               EXEC SQL INSERT INTO t VALUES (:I, :I * 1.5) END-EXEC
+           END-PERFORM
+           PERFORM SHOW-CODE
+           EXEC SQL COMMIT END-EXEC
+           EXEC SQL DECLARE c1 CURSOR FOR SELECT k, a FROM t
+               WHERE k > :LOW-KEY ORDER BY k END-EXEC
+           EXEC SQL DECLARE c2 CURSOR WITH HOLD FOR SELECT k FROM t
+               ORDER BY k DESC END-EXEC
+      *    Not open yet
+           EXEC SQL FETCH c1 INTO :KEY-1, :AMOUNT END-EXEC
+           PERFORM SHOW-CODE
+           EXEC SQL CLOSE c1 END-EXEC
+           PERFORM SHOW-CODE
+      *    More rows than one trip to the server brings
+           MOVE 0 TO LOW-KEY ROWS-READ
+           EXEC SQL OPEN c1 END-EXEC
+           EXEC SQL OPEN c1 END-EXEC
+           PERFORM SHOW-CODE
+           PERFORM UNTIL SQLCODE = 100
+               EXEC SQL FETCH c1 INTO :KEY-1, :AMOUNT END-EXEC
+               IF SQLCODE = 0
+                   ADD 1 TO ROWS-READ
+               END-IF
+           END-PERFORM
+           DISPLAY ROWS-READ " " KEY-1 " " AMOUNT
+           EXEC SQL CLOSE c1 END-EXEC
+           PERFORM SHOW-CODE
+      *    The value of the host variable at OPEN counts
+           MOVE 248 TO LOW-KEY
+           EXEC SQL OPEN c1 END-EXEC
+           MOVE 0 TO LOW-KEY
+           EXEC SQL OPEN c2 END-EXEC
+           EXEC SQL FETCH c1 INTO :KEY-1, :AMOUNT END-EXEC
+           EXEC SQL FETCH c2 INTO :KEY-2 END-EXEC
+           DISPLAY KEY-1 " " KEY-2
+      *    COMMIT closes c1 but not c2
+           EXEC SQL COMMIT END-EXEC
+           EXEC SQL FETCH c1 INTO :KEY-1, :AMOUNT END-EXEC
+           PERFORM SHOW-CODE
+           EXEC SQL FETCH FROM c2 INTO :KEY-2 END-EXEC
+           PERFORM SHOW-CODE
+           DISPLAY KEY-2
+           EXEC SQL ROLLBACK END-EXEC
+           EXEC SQL FETCH c2 INTO :KEY-2 END-EXEC
+           PERFORM SHOW-CODE
+      *    Positioned UPDATE and DELETE
+           EXEC SQL DECLARE c3 CURSOR FOR SELECT k, a FROM t
+               WHERE k <= 4 FOR UPDATE OF a END-EXEC
+           EXEC SQL OPEN c3 END-EXEC
+           PERFORM SHOW-CODE
+           PERFORM 4 TIMES
+               EXEC SQL FETCH c3 INTO :KEY-1, :AMOUNT END-EXEC
+               IF KEY-1 = 2
+                   EXEC SQL DELETE FROM t WHERE CURRENT OF c3 END-EXEC
+               ELSE
+                   ADD .25 TO AMOUNT
+                   EXEC SQL UPDATE t SET a = :AMOUNT
+                       WHERE CURRENT OF c3 END-EXEC
+               END-IF
+               PERFORM SHOW-CODE
+           END-PERFORM
+           EXEC SQL CLOSE c3 END-EXEC
+           EXEC SQL SELECT COUNT(*), SUM(a) INTO :KEY-1, :AMOUNT FROM t
+               WHERE k <= 4 END-EXEC
+           DISPLAY KEY-1 " " AMOUNT
+           EXEC SQL ROLLBACK END-EXEC
+           EXEC SQL SELECT COUNT(*) INTO :KEY-1 FROM t END-EXEC
+           DISPLAY KEY-1
+           STOP RUN.
+       SHOW-CODE.
+           DISPLAY "SQLCODE " SQLCODE " " SQLSTATE.

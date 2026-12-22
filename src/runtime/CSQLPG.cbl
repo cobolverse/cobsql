@@ -36,6 +36,11 @@
        01  WS-APP                      PIC X(7)  VALUE Z"cobsql".
        01  WS-VALUES.
            05  WS-VALUE                USAGE POINTER OCCURS 500 TIMES.
+      * Postgres guesses the type of a value from what is around it: in
+      * "1 + $1", an integer. A number with decimals says it's numeric.
+       78  NUMERIC-OID                 VALUE 1700.
+       01  WS-OIDS.
+           05  WS-OID                  PIC S9(9) COMP-5 OCCURS 500.
       * A failed statement aborts a whole Postgres transaction. DB2 and
       * SQLite undo only the statement, and programs count on it (INSERT,
       * and UPDATE if that was -803), so each one gets a savepoint.
@@ -170,11 +175,15 @@
        EXECUTE-SQL.
            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > CDRV-PARMS
                SET WS-VALUE(WS-I) TO CDRV-PARM-PTR(WS-I)
+               MOVE 0 TO WS-OID(WS-I)
+               IF CDRV-PARM-DECIMAL(WS-I)
+                   MOVE NUMERIC-OID TO WS-OID(WS-I)
+               END-IF
            END-PERFORM
            MOVE CDRV-PARMS TO WS-N
            CALL STATIC "PQexecParams" USING BY VALUE CDRV-DB
                BY REFERENCE WS-SQL BY VALUE WS-N
-               BY REFERENCE OMITTED WS-VALUES OMITTED OMITTED
+               BY REFERENCE WS-OIDS WS-VALUES OMITTED OMITTED
                BY VALUE 0 RETURNING WS-RESULT
            PERFORM CHECK-RESULT
            IF CDRV-ERROR

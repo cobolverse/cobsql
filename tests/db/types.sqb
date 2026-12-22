@@ -1,0 +1,100 @@
+      * TC-RUN-001 TC-RUN-002 TC-RUN-003 TC-RUN-004: every kind of host
+      * variable, there and back again, with NULLs and overflow.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TYPES.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  A-CHAR          PIC X(6).
+       01  A-DISPLAY       PIC S9(5)V99.
+       01  A-UNSIGNED      PIC 9(3).
+       01  A-PACKED        PIC S9(11)V9(3) COMP-3.
+       01  A-BINARY        PIC S9(9) COMP.
+       01  A-NATIVE        PIC S9(4) COMP-5.
+       01  A-BIG           BINARY-DOUBLE.
+       01  A-FRACTION      PIC SV9(4).
+       01  A-LEADING       PIC S9(4) SIGN LEADING SEPARATE.
+       01  A-VARCHAR.
+           49  A-LEN       PIC S9(4) COMP-5.
+           49  A-TEXT      PIC X(12).
+       01  IND             PIC S9(4) COMP-5.
+       01  N               PIC -(12)9.9(4).
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           EXEC SQL CONNECT END-EXEC
+           EXEC SQL DROP TABLE IF EXISTS t END-EXEC
+           EXEC SQL CREATE TABLE t (c VARCHAR(10), d DECIMAL(20,4),
+               u DECIMAL(20,4), p DECIMAL(20,4), b BIGINT, s BIGINT,
+               g BIGINT, f DECIMAL(9,4), l BIGINT, v VARCHAR(20))
+           END-EXEC
+           PERFORM SHOW-CODE
+           MOVE "ab" TO A-CHAR
+           MOVE -12345.67 TO A-DISPLAY
+           MOVE 42 TO A-UNSIGNED
+           MOVE 12345678901.678 TO A-PACKED
+           MOVE -999999999 TO A-BINARY
+           MOVE 32767 TO A-NATIVE
+           MOVE -9223372036854775807 TO A-BIG
+           MOVE -.0625 TO A-FRACTION
+           MOVE -7 TO A-LEADING
+           MOVE 8 TO A-LEN
+           MOVE "it's  x " TO A-TEXT
+           EXEC SQL INSERT INTO t VALUES (:A-CHAR, :A-DISPLAY,
+               :A-UNSIGNED, :A-PACKED, :A-BINARY, :A-NATIVE, :A-BIG,
+               :A-FRACTION, :A-LEADING, :A-VARCHAR) END-EXEC
+           PERFORM SHOW-CODE
+           INITIALIZE A-CHAR A-DISPLAY A-UNSIGNED A-PACKED A-BINARY
+               A-NATIVE A-BIG A-FRACTION A-LEADING A-VARCHAR
+           EXEC SQL SELECT c, d, u, p, b, s, g, f, l, v
+               INTO :A-CHAR, :A-DISPLAY, :A-UNSIGNED, :A-PACKED,
+                    :A-BINARY, :A-NATIVE, :A-BIG, :A-FRACTION,
+                    :A-LEADING, :A-VARCHAR
+               FROM t END-EXEC
+           PERFORM SHOW-CODE
+           DISPLAY "[" A-CHAR "]"
+           MOVE A-DISPLAY TO N
+           DISPLAY N
+           DISPLAY A-UNSIGNED
+           DISPLAY A-PACKED
+           DISPLAY A-BINARY
+           DISPLAY A-NATIVE
+           DISPLAY A-BIG
+           MOVE A-FRACTION TO N
+           DISPLAY N
+           DISPLAY A-LEADING
+           DISPLAY A-LEN "[" A-TEXT "]"
+      *    A NULL needs an indicator.
+           EXEC SQL SELECT NULL INTO :A-UNSIGNED FROM t END-EXEC
+           PERFORM SHOW-CODE
+           EXEC SQL SELECT NULL INTO :A-UNSIGNED:IND FROM t END-EXEC
+           PERFORM SHOW-CODE
+           DISPLAY IND " " A-UNSIGNED
+      *    The value in the program must not change when one won't fit.
+           EXEC SQL SELECT 1000 INTO :A-UNSIGNED FROM t END-EXEC
+           PERFORM SHOW-CODE
+           DISPLAY A-UNSIGNED
+           EXEC SQL SELECT 40000 INTO :A-NATIVE FROM t END-EXEC
+           PERFORM SHOW-CODE
+           EXEC SQL SELECT 'abcdefgh' INTO :A-CHAR FROM t END-EXEC
+           PERFORM SHOW-CODE
+           DISPLAY "[" A-CHAR "] " SQLWARN0 SQLWARN1
+           EXEC SQL SELECT 'abcdefgh' INTO :A-CHAR INDICATOR :IND
+               FROM t END-EXEC
+           DISPLAY IND
+      *    Decimals the item has no room for are cut, as MOVE does.
+           EXEC SQL SELECT 1.98765 INTO :A-DISPLAY FROM t END-EXEC
+           MOVE A-DISPLAY TO N
+           DISPLAY N
+           EXEC SQL SELECT 'x' INTO :A-DISPLAY FROM t END-EXEC
+           PERFORM SHOW-CODE
+           MOVE -1 TO IND
+           EXEC SQL UPDATE t SET c = :A-CHAR:IND END-EXEC
+           EXEC SQL SELECT COUNT(*) INTO :A-NATIVE FROM t
+               WHERE c IS NULL END-EXEC
+           DISPLAY "nulls " A-NATIVE
+           EXEC SQL ROLLBACK END-EXEC
+           PERFORM SHOW-CODE
+           EXEC SQL DISCONNECT END-EXEC
+           PERFORM SHOW-CODE
+           STOP RUN.
+       SHOW-CODE.
+           DISPLAY "SQLCODE " SQLCODE " " SQLSTATE.

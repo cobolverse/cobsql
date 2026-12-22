@@ -51,7 +51,9 @@
            05  CDRV-PARM               OCCURS 500 TIMES.
                10  CDRV-PARM-TYPE      PIC X.
                    88  CDRV-PARM-NULL      VALUE "0".
-                   88  CDRV-PARM-NUMBER    VALUE "N".
+                   88  CDRV-PARM-NUMBER    VALUE "N" "D".
+      *>               A number with decimals.
+                   88  CDRV-PARM-DECIMAL   VALUE "D".
                10  CDRV-PARM-PTR       USAGE POINTER.
                10  CDRV-PARM-LEN       PIC S9(9) COMP-5.
            05  CDRV-SQL-LEN            PIC S9(9) COMP-5.

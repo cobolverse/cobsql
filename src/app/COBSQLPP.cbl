@@ -68,10 +68,10 @@
       *----------------------------------------------------------------*
        01  WS-FILES.
            05  FI-COUNT                PIC S9(4) COMP-5 VALUE 0.
-           05  FI-PATH                 PIC X(256) OCCURS MAX-FILES TIMES.
+           05  FI-PATH                 PIC X(256) OCCURS MAX-FILES.
        01  WS-IN-LINES.
            05  IL-COUNT                PIC S9(9) COMP-5 VALUE 0.
-           05  IL-TEXT                 PIC X(256) OCCURS MAX-LINES TIMES.
+           05  IL-TEXT                 PIC X(256) OCCURS MAX-LINES.
        01  WS-FRAMES.
            05  FR-DEPTH                PIC S9(4) COMP-5 VALUE 0.
            05  FR                      OCCURS 16 TIMES.
@@ -242,9 +242,9 @@
                10  CU-LEN              PIC S9(9) COMP-5.
                10  CU-FIRST-HOST       PIC S9(9) COMP-5.
                10  CU-HOSTS            PIC S9(9) COMP-5.
-           05  CH                      OCCURS 2000 TIMES.
-               10  CH-ITEM             PIC S9(9) COMP-5.
-               10  CH-INDICATOR        PIC S9(9) COMP-5.
+           05  CV                      OCCURS 2000 TIMES.
+               10  CV-ITEM             PIC S9(9) COMP-5.
+               10  CV-INDICATOR        PIC S9(9) COMP-5.
        01  WS-C                        PIC S9(9) COMP-5.
        01  WS-OP                       PIC X(8).
        01  WS-VARIABLES.
@@ -1311,8 +1311,8 @@
            MOVE HV-COUNT TO CU-HOSTS(WS-C)
            PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > HV-COUNT
                ADD 1 TO CU-HOST-COUNT
-               MOVE HV-ITEM(WS-I) TO CH-ITEM(CU-HOST-COUNT)
-               MOVE HV-INDICATOR(WS-I) TO CH-INDICATOR(CU-HOST-COUNT)
+               MOVE HV-ITEM(WS-I) TO CV-ITEM(CU-HOST-COUNT)
+               MOVE HV-INDICATOR(WS-I) TO CV-INDICATOR(CU-HOST-COUNT)
            END-PERFORM.
 
       * FOR UPDATE [OF columns] at the end is left to the drivers:
@@ -1358,8 +1358,8 @@
                        UNTIL WS-I > CU-HOSTS(WS-C)
                    COMPUTE WS-J = CU-FIRST-HOST(WS-C) + WS-I - 1
                    MOVE "I" TO HV-WAY(WS-I)
-                   MOVE CH-ITEM(WS-J) TO HV-ITEM(WS-I)
-                   MOVE CH-INDICATOR(WS-J) TO HV-INDICATOR(WS-I)
+                   MOVE CV-ITEM(WS-J) TO HV-ITEM(WS-I)
+                   MOVE CV-INDICATOR(WS-J) TO HV-INDICATOR(WS-I)
                END-PERFORM
                MOVE CU-HOSTS(WS-C) TO HV-COUNT
                IF TK-WORD(WS-T) = "USING"
@@ -2400,7 +2400,7 @@
                DISPLAY "cobsqlpp: " FUNCTION TRIM(WS-MSG) UPON SYSERR
            ELSE
                DISPLAY FUNCTION TRIM(FI-PATH(WS-LINE-FILE)) ":"
-                   FUNCTION TRIM(WS-ED) ": error: " FUNCTION TRIM(WS-MSG)
-                   UPON SYSERR
+                   FUNCTION TRIM(WS-ED) ": error: "
+                   FUNCTION TRIM(WS-MSG) UPON SYSERR
            END-IF
            MOVE SPACES TO WS-MSG.

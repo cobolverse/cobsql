@@ -146,6 +146,9 @@
 
        ADD-VALUE.
            MOVE CSQL-VAR-TYPE TO CDRV-PARM-TYPE(CDRV-PARMS)
+           IF CSQL-VAR-NUMBER AND CSQL-VAR-SCALE > 0
+               SET CDRV-PARM-DECIMAL(CDRV-PARMS) TO TRUE
+           END-IF
            EVALUATE TRUE
                WHEN CSQL-VAR-NUMBER
                    PERFORM FORMAT-PARAMETER
@@ -316,7 +319,8 @@
            PERFORM FIND-CURSOR
            IF WS-C > 100
                MOVE "24501" TO CDRV-STATE
-               STRING "cursor " WS-NAME(33:) " is not open"
+               STRING "cursor " FUNCTION TRIM(WS-NAME(33:))
+                   " is not open"
                    DELIMITED BY SIZE INTO CDRV-MESSAGE
                PERFORM REPORT-ERROR
            END-IF.
@@ -325,7 +329,8 @@
            PERFORM FIND-CURSOR
            IF WS-C <= 100
                MOVE "24502" TO CDRV-STATE
-               STRING "cursor " WS-NAME(33:) " is already open"
+               STRING "cursor " FUNCTION TRIM(WS-NAME(33:))
+                   " is already open"
                    DELIMITED BY SIZE INTO CDRV-MESSAGE
                PERFORM REPORT-ERROR
            ELSE
@@ -398,7 +403,8 @@
            PERFORM NEED-CURSOR
            IF SQLCODE = 0 AND CR-ON-ROW(WS-C) NOT = "Y"
                MOVE "24504" TO CDRV-STATE
-               STRING "cursor " WS-NAME(33:) " is not on a row"
+               STRING "cursor " FUNCTION TRIM(WS-NAME(33:))
+                   " is not on a row"
                    DELIMITED BY SIZE INTO CDRV-MESSAGE
                PERFORM REPORT-ERROR
            END-IF
@@ -499,7 +505,8 @@
                ELSE
                    MOVE "07003" TO CDRV-STATE
                END-IF
-               STRING "statement " WS-NAME(33:) " is not prepared"
+               STRING "statement " FUNCTION TRIM(WS-NAME(33:))
+                   " is not prepared"
                    DELIMITED BY SIZE INTO CDRV-MESSAGE
                PERFORM REPORT-ERROR
            ELSE
@@ -911,7 +918,8 @@
                    DISPLAY "cobsql: " WS-OP CDRV-SQL(1:CDRV-SQL-LEN)
                        UPON SYSERR
                ELSE
-                   DISPLAY "cobsql: " WS-OP FUNCTION TRIM(WS-NAME(33:))
+                   DISPLAY "cobsql: " WS-OP " "
+                       FUNCTION TRIM(WS-NAME(33:))
                        UPON SYSERR
                END-IF
            END-IF

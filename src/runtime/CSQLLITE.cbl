@@ -148,11 +148,6 @@
                    MOVE "42601" TO CDRV-STATE
                    MOVE "empty statement" TO CDRV-MESSAGE
                WHEN OTHER
-                   CALL STATIC "sqlite3_column_count" USING
-                       BY VALUE CDRV-HANDLE RETURNING CDRV-COLUMNS
-                   IF CDRV-UPDATABLE = "Y"
-                       SUBTRACT 1 FROM CDRV-COLUMNS
-                   END-IF
                    PERFORM BIND-VALUES
            END-EVALUATE.
 
@@ -242,6 +237,11 @@
        STEP-STATEMENT.
            CALL STATIC "sqlite3_step" USING BY VALUE CDRV-HANDLE
                RETURNING WS-RC
+           CALL STATIC "sqlite3_column_count" USING
+               BY VALUE CDRV-HANDLE RETURNING CDRV-COLUMNS
+           IF CDRV-UPDATABLE = "Y"
+               SUBTRACT 1 FROM CDRV-COLUMNS
+           END-IF
            EVALUATE TRUE
                WHEN LITE-ROW
                    SET CDRV-ROW TO TRUE

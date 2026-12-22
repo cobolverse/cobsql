@@ -1,0 +1,117 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
+# cobsql: build a COBOL program that has EXEC SQL in it.
+#
+#   cobsql [options] prog.sqb [sub.sqb ...] [other.cbl ...] [-- cobc options]
+#
+# Every .sqb goes through cobsqlpp (COBOL); cobc then compiles the result
+# with the runtime (COBOL too) and the client library of each database.
+set -euo pipefail
+
+usage() {
+  cat <<'EOF'
+usage: cobsql [options] prog.sqb [sub.sqb ...] [other.cbl ...] [-- cobc options]
+
+  -o FILE       the executable (default: the first program's name)
+  --db LIST     databases to link in: sqlite, postgres or sqlite,postgres
+                (default: every one this machine has the library for)
+  -I DIR        look for INCLUDE and COPY members here too
+  -S            only translate, don't compile
+  --run         run the program after building it
+  --free        the sources are in free format
+  --version, --help
+
+The translated COBOL is left in FILE.cobsql/, one .cob per .sqb.
+
+At run time the program connects where CONNECT says, or to $COBSQL_DB:
+  COBSQL_DB=sqlite:payroll.db ./prog
+  COBSQL_DB=postgres://user@host/database ./prog
+EOF
+}
+
+die() { echo "cobsql: $*" >&2; exit 2; }
+
+here=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
+if [ -x "$here/lib/cobsql/cobsqlpp" ]; then      # make install
+  home=$here/lib/cobsql copy=$here/lib/cobsql/copy
+else                                             # a checkout, after make
+  home=$here/build copy=$here/src/copy
+fi
+[ -x "$home/cobsqlpp" ] || die "run make build first (no $home/cobsqlpp)"
+
+out='' dbs='' translate_only='' run='' free=()
+sources=() includes=() cobc_options=()
+while [ $# -gt 0 ]; do
+  case $1 in
+    -o) out=${2:?"-o needs a file"}; shift ;;
+    --db) dbs=${2:?"--db needs sqlite or postgres"}; shift ;;
+    -I) includes+=(-I "${2:?"-I needs a directory"}"); shift ;;
+    -S) translate_only=1 ;;
+    --run) run=1 ;;
+    --free) free=(--free) ;;
+    --version) exec "$home/cobsqlpp" --version ;;
+    --help|-h) usage; exit 0 ;;
+    --) shift; cobc_options=("$@"); break ;;
+    -*) die "unknown option $1 (options for cobc go after --)" ;;
+    *) sources+=("$1") ;;
+  esac
+  shift
+done
+[ ${#sources[@]} -gt 0 ] || { usage >&2; exit 2; }
+[ -n "$out" ] || { out=$(basename "${sources[0]}"); out=${out%.*}; }
+
+work=$out.cobsql
+mkdir -p "$work"
+programs=()
+for source in "${sources[@]}"; do
+  case $source in
+    *.sqb|*.pco)
+      name=$(basename "${source%.*}")
+      "$home/cobsqlpp" "${free[@]}" "${includes[@]}" -o "$work/$name.cob" \
+        -m "$work/$name.map" "$source"
+      programs+=("$work/$name.cob") ;;
+    *) programs+=("$source") ;;
+  esac
+done
+[ -z "$translate_only" ] || exit 0
+
+has_library() { # NAME: can the C compiler link -lNAME?
+  echo 'int main(void) { return 0; }' > "$work/probe.c"
+  cc -o "$work/probe" "$work/probe.c" "-l$1" 2> /dev/null
+}
+if [ -z "$dbs" ]; then
+  ! has_library sqlite3 || dbs=sqlite
+  ! has_library pq || dbs=$dbs,postgres
+  [ -n "$dbs" ] || die "no libsqlite3 and no libpq here (apt install libsqlite3-dev libpq-dev)"
+fi
+drivers=()
+case ,$dbs, in *,sqlite,*) drivers+=("$home/rt/CSQLLITE.o" -lsqlite3) ;; esac
+case ,$dbs, in *,postgres,*) drivers+=("$home/rt/CSQLPG.o" -lpq) ;; esac
+[ ${#drivers[@]} -gt 0 ] || die "--db $dbs: use sqlite, postgres or both"
+
+# cobc talks about the translated file; its messages are put back on the
+# lines of the source with the map cobsqlpp wrote.
+export COB_CFLAGS=${COB_CFLAGS:--pipe -std=gnu17}
+status=0
+cobc -x ${free:+-free} -I "$copy" "${includes[@]}" "${cobc_options[@]}" \
+  -o "$out" "${programs[@]}" "$home"/rt/{COBSQL,SQLNUM,SQLCOD,SQLTOK}.o \
+  "${drivers[@]}" 2> "$work/errors.txt" || status=$?
+awk -v work="$work/" '
+  /_FORTIFY_SOURCE|previous definition/ { next }
+  index($0, work) == 1 && match($0, /\.cob:[0-9]+:/) {
+    name = substr($0, 1, RSTART - 1)
+    number = substr($0, RSTART + 5, RLENGTH - 6)
+    rest = substr($0, RSTART + RLENGTH)
+    if (!(name in read)) {
+      read[name] = 1
+      n = 0
+      while ((getline line < (name ".map")) > 0) map[name, ++n] = line
+    }
+    if ((name, number) in map) { print map[name, number] ":" rest; next }
+  }
+  { print }' "$work/errors.txt" >&2
+[ "$status" -eq 0 ] || exit "$status"
+
+if [ -n "$run" ]; then
+  case $out in */*) "$out" ;; *) "./$out" ;; esac
+fi
