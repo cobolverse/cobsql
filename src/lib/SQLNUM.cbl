@@ -76,15 +76,13 @@
                PERFORM APPEND-CHAR
            END-PERFORM.
 
-      * The first digit to print: the first nonzero one, or the units.
+      * The first digit to print: the first nonzero one, or the units
+      * (the first decimal, when there are only decimals).
        FIND-FIRST-DIGIT.
            PERFORM VARYING WS-I FROM 1 BY 1
                    UNTIL WS-I >= WS-POINT OR SNUM-DIGIT(WS-I) NOT = "0"
                CONTINUE
-           END-PERFORM
-           IF WS-I > WS-POINT
-               COMPUTE WS-I = WS-POINT + 1
-           END-IF.
+           END-PERFORM.
 
       * The last one: zeros at the end of the fraction are dropped.
        FIND-LAST-DIGIT.

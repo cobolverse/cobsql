@@ -7,6 +7,7 @@
       *       changes nothing                              TC-NUM-P2   *
       *   P3  the tokens of a line, and the blanks between them, are   *
       *       the whole line                               TC-TOK-P1   *
+      * And SQLCOD answers when it is CALLed               TC-COD-001   *
       * PROP_SEED (env) picks the run; PROP_CASES the count. Every     *
       * failure prints the seed and the input, so it can be replayed.  *
       * The generator is a plain LCG, not FUNCTION RANDOM: the same    *
@@ -18,6 +19,7 @@
        WORKING-STORAGE SECTION.
        COPY SNUMREC.
        COPY STOKREC.
+       COPY SCODREC.
        01  WS-SEED-TXT                 PIC X(9).
        01  WS-SEED                     PIC 9(9) VALUE 0.
        01  WS-CASES-TXT                PIC X(6).
@@ -52,6 +54,13 @@
                MOVE FUNCTION NUMVAL(WS-CASES-TXT) TO WS-CASES
            ELSE
                MOVE 5000 TO WS-CASES
+           END-IF
+           MOVE "23505" TO SCOD-STATE
+           MOVE 0 TO SCOD-CODE
+           CALL "SQLCOD" USING SCOD-REC
+           IF SCOD-CODE NOT = -803
+               DISPLAY "SQLCOD FAILED: 23505 is not -803"
+               ADD 1 TO WS-FAILS
            END-IF
            MOVE WS-SEED TO WS-STATE
            PERFORM RUN-CASE

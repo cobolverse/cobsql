@@ -684,3 +684,68 @@
            EXPECT STOK-BAD-MODE TO BE TRUE
            EXPECT STOK-END TO BE TRUE
            EXPECT STOK-POS TO BE 5
+
+       TESTCASE "TC-TOK-001 END-EXECUTE is a longer word"
+           MOVE "C" TO STOK-MODE
+           MOVE "END-EXECUTE" TO STOK-LINE
+           MOVE 11 TO STOK-LEN
+           MOVE 1 TO STOK-POS
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-SIZE TO BE 11
+
+       TESTCASE "TC-TOK-002 END-EXEC only when all of it is there"
+           MOVE "S" TO STOK-MODE
+           MOVE "END-EXEC" TO STOK-LINE
+           MOVE 8 TO STOK-LEN
+           MOVE 1 TO STOK-POS
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-SIZE TO BE 8
+           MOVE "S" TO STOK-MODE
+           MOVE "END-EXEC" TO STOK-LINE
+           MOVE 7 TO STOK-LEN
+           MOVE 1 TO STOK-POS
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-SIZE TO BE 3
+
+       TESTCASE "TC-TOK-005 a name ends with the line"
+           MOVE "S" TO STOK-MODE
+           MOVE ":A-B" TO STOK-LINE
+           MOVE 3 TO STOK-LEN
+           MOVE 1 TO STOK-POS
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-HOST TO BE TRUE
+           EXPECT STOK-SIZE TO BE 2
+
+       TESTCASE "TC-TOK-006 a colon and a nine"
+           MOVE "S" TO STOK-MODE
+           MOVE ":9" TO STOK-LINE
+           MOVE 2 TO STOK-LEN
+           MOVE 1 TO STOK-POS
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-PUNCT TO BE TRUE
+           EXPECT STOK-SIZE TO BE 1
+
+       TESTCASE "TC-TOK-007 one blank at the end is no token"
+           MOVE "C" TO STOK-MODE
+           MOVE "A " TO STOK-LINE
+           MOVE 2 TO STOK-LEN
+           MOVE 1 TO STOK-POS
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-SIZE TO BE 1
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-END TO BE TRUE
+
+       TESTCASE "TC-TOK-008 a wrong mode is the end, whatever came before"
+           MOVE "C" TO STOK-MODE
+           MOVE "A" TO STOK-LINE
+           MOVE 1 TO STOK-LEN
+           MOVE 1 TO STOK-POS
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-WORD TO BE TRUE
+           MOVE "?" TO STOK-MODE
+           MOVE "A" TO STOK-LINE
+           MOVE 1 TO STOK-LEN
+           MOVE 1 TO STOK-POS
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-END TO BE TRUE
+           EXPECT STOK-BAD-MODE TO BE TRUE

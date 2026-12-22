@@ -223,3 +223,23 @@
            EXPECT SPIC-UNSUPPORTED TO BE TRUE
            EXPECT SPIC-SIZE TO BE 0
            EXPECT SPIC-SIGNED TO BE "N"
+
+       TESTCASE "TC-PIC-001 a repeat of one, X and A together"
+           MOVE "X(1)" TO SPIC-PICTURE
+           PERFORM READ-PICTURE
+           EXPECT SPIC-IS-CHAR TO BE TRUE
+           EXPECT SPIC-SIZE TO BE 1
+           MOVE "XA(2)" TO SPIC-PICTURE
+           PERFORM READ-PICTURE
+           EXPECT SPIC-IS-CHAR TO BE TRUE
+           EXPECT SPIC-SIZE TO BE 3
+
+       TESTCASE "TC-PIC-003 nothing is left from the picture before"
+           MOVE "9(4)" TO SPIC-PICTURE
+           PERFORM READ-PICTURE
+           EXPECT SPIC-SIZE TO BE 4
+           MOVE "Z9" TO SPIC-PICTURE
+           PERFORM READ-PICTURE
+           EXPECT SPIC-UNSUPPORTED TO BE TRUE
+           EXPECT SPIC-CATEGORY TO BE SPACE
+           EXPECT SPIC-SIZE TO BE 0

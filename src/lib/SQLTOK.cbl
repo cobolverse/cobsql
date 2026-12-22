@@ -175,9 +175,6 @@
                IF WS-CHAR = "-" OR WS-CHAR = "."
                    MOVE WS-CHAR-2 TO WS-CHAR
                    PERFORM TEST-WORD-CHAR
-                   IF IS-WORD-CHAR
-                       ADD 1 TO WS-I
-                   END-IF
                END-IF
            END-PERFORM
            IF WS-HAS-LETTER = "N"

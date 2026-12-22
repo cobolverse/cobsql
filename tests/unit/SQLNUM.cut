@@ -1352,3 +1352,63 @@
            MOVE "ADD" TO SNUM-OP
            PERFORM DISPATCH-OP
            EXPECT SNUM-BAD-OP TO BE TRUE
+
+       TESTCASE "TC-NUM-010 one blank in front, text past the length"
+           MOVE "PARSE" TO SNUM-OP
+           MOVE 38 TO SNUM-DIGITS
+           MOVE 0 TO SNUM-SCALE
+           MOVE 0 TO SNUM-BYTES
+           MOVE "Y" TO SNUM-SIGNED
+           MOVE "N" TO SNUM-APPROX
+           MOVE " 42" TO SNUM-TEXT
+           MOVE 3 TO SNUM-LEN
+           PERFORM DISPATCH-OP
+           EXPECT SNUM-OK TO BE TRUE
+           EXPECT SNUM-VALUE(21:19) TO BE "0000000000000000042"
+           MOVE "PARSE" TO SNUM-OP
+           MOVE 38 TO SNUM-DIGITS
+           MOVE 0 TO SNUM-SCALE
+           MOVE 0 TO SNUM-BYTES
+           MOVE "Y" TO SNUM-SIGNED
+           MOVE "N" TO SNUM-APPROX
+           MOVE "42 9" TO SNUM-TEXT
+           MOVE 3 TO SNUM-LEN
+           PERFORM DISPATCH-OP
+           EXPECT SNUM-OK TO BE TRUE
+           EXPECT SNUM-VALUE(21:19) TO BE "0000000000000000042"
+
+       TESTCASE "TC-NUM-014 an exponent of two digits"
+           MOVE "PARSE" TO SNUM-OP
+           MOVE 38 TO SNUM-DIGITS
+           MOVE 0 TO SNUM-SCALE
+           MOVE 0 TO SNUM-BYTES
+           MOVE "Y" TO SNUM-SIGNED
+           MOVE "N" TO SNUM-APPROX
+           MOVE "1e12" TO SNUM-TEXT
+           MOVE 4 TO SNUM-LEN
+           PERFORM DISPATCH-OP
+           EXPECT SNUM-OK TO BE TRUE
+           EXPECT SNUM-VALUE(21:19) TO BE "0000001000000000000"
+
+       TESTCASE "TC-NUM-015 an e with nothing after it, after a long number"
+           MOVE "PARSE" TO SNUM-OP
+           MOVE 38 TO SNUM-DIGITS
+           MOVE 0 TO SNUM-SCALE
+           MOVE 0 TO SNUM-BYTES
+           MOVE "Y" TO SNUM-SIGNED
+           MOVE "N" TO SNUM-APPROX
+           MOVE "12345678" TO SNUM-TEXT
+           MOVE 8 TO SNUM-LEN
+           PERFORM DISPATCH-OP
+           EXPECT SNUM-OK TO BE TRUE
+           EXPECT SNUM-VALUE(21:19) TO BE "0000000000012345678"
+           MOVE "PARSE" TO SNUM-OP
+           MOVE 38 TO SNUM-DIGITS
+           MOVE 0 TO SNUM-SCALE
+           MOVE 0 TO SNUM-BYTES
+           MOVE "Y" TO SNUM-SIGNED
+           MOVE "N" TO SNUM-APPROX
+           MOVE "5e" TO SNUM-TEXT
+           MOVE 2 TO SNUM-LEN
+           PERFORM DISPATCH-OP
+           EXPECT SNUM-NOT-NUMBER TO BE TRUE

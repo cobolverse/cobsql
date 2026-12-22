@@ -39,6 +39,7 @@ record() { # suite passed failed seconds
 run_unit() {
   local start=$SECONDS log=$OUT/unit.log
   timeout "$LIMIT" python3 third_party/cutlass/cutlass.py tests/unit -I src/copy \
+    --timeout $((LIMIT * 2 / 3)) \
     --cobc-flags="$TEST_COBFLAGS" --junit "$OUT/unit.xml" 2>&1 \
     | grep -v -e _FORTIFY_SOURCE -e 'previous definition' | tee "$log"
   local summary passed failed errors
