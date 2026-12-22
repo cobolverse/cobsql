@@ -43,7 +43,7 @@
            05  WS-OID                  PIC S9(9) COMP-5 OCCURS 500.
       * A failed statement aborts a whole Postgres transaction. DB2 and
       * SQLite undo only the statement, and programs count on it (an
-      * INSERT, and UPDATE if that was -803), so each one gets a savepoint.
+      * INSERT, and UPDATE if that was -803): hence the savepoints.
        01  WS-SAVEPOINT                PIC X     VALUE "N".
            88  SAVEPOINT-SET               VALUE "Y".
            88  NO-SAVEPOINT                VALUE "N".
