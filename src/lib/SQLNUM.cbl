@@ -30,6 +30,7 @@
        01  WS-CARRY                    PIC X.
       * The largest value of a native binary of 1, 2, 4 or 8 bytes.
        01  WS-LIMIT                    PIC X(38).
+       01  WS-ZEROS                    PIC X(38) VALUE ALL "0".
        LINKAGE SECTION.
        COPY SNUMREC.
        PROCEDURE DIVISION USING SNUM-REC.
@@ -59,7 +60,7 @@
            PERFORM FIND-FIRST-DIGIT
            PERFORM FIND-LAST-DIGIT
            IF SNUM-SIGN = "-"
-                   AND SNUM-VALUE(2:38) NOT = ALL "0"
+                   AND SNUM-VALUE(2:38) NOT = WS-ZEROS
                MOVE "-" TO WS-CHAR
                PERFORM APPEND-CHAR
            END-IF
@@ -105,7 +106,7 @@
       *----------------------------------------------------------------*
        PARSE-NUMBER.
            MOVE "+" TO SNUM-SIGN
-           MOVE ALL "0" TO SNUM-VALUE(2:38)
+           MOVE WS-ZEROS TO SNUM-VALUE(2:38)
            PERFORM TRIM-TEXT
            PERFORM READ-SIGN
            PERFORM READ-DIGITS
@@ -126,7 +127,7 @@
            END-IF
            IF NOT SNUM-OK
                MOVE "+" TO SNUM-SIGN
-               MOVE ALL "0" TO SNUM-VALUE(2:38)
+               MOVE WS-ZEROS TO SNUM-VALUE(2:38)
            END-IF.
 
       * WS-I to the first character, WS-END to the last.
@@ -181,7 +182,7 @@
        KEEP-DIGIT.
            IF WS-COUNT > 0 OR WS-CHAR NOT = "0"
                ADD 1 TO WS-COUNT
-               MOVE WS-CHAR TO WS-DIGIT(WS-COUNT)
+               MOVE WS-CHAR(1:1) TO WS-DIGIT(WS-COUNT)
                IF WS-SEEN-POINT = "N"
                    ADD 1 TO WS-WHOLE
                END-IF
@@ -236,7 +237,7 @@
                    ELSE
                        MOVE WS-DIGIT(WS-J) TO WS-CHAR
                        ADD 1 TO WS-CHAR-9
-                       MOVE WS-CHAR TO WS-DIGIT(WS-J)
+                       MOVE WS-CHAR(1:1) TO WS-DIGIT(WS-J)
                        MOVE "N" TO WS-CARRY
                    END-IF
                END-PERFORM
@@ -266,7 +267,7 @@
 
       * There is no minus zero, and an unsigned item can't be negative.
        CHECK-SIGN.
-           IF WS-NEGATIVE = "Y" AND SNUM-VALUE(2:38) NOT = ALL "0"
+           IF WS-NEGATIVE = "Y" AND SNUM-VALUE(2:38) NOT = WS-ZEROS
                IF SNUM-IS-SIGNED
                    MOVE "-" TO SNUM-SIGN
                ELSE
@@ -275,7 +276,7 @@
            END-IF.
 
        CHECK-BINARY-RANGE.
-           MOVE ALL "0" TO WS-LIMIT
+           MOVE WS-ZEROS TO WS-LIMIT
            EVALUATE TRUE
                WHEN SNUM-BYTES = 1 AND SNUM-IS-SIGNED
                    MOVE "127" TO WS-LIMIT(36:3)

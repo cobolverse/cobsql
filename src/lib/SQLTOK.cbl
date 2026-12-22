@@ -120,8 +120,8 @@
            MOVE SPACES TO WS-WORD
            IF STOK-SQL AND WS-I + 7 <= STOK-LEN
                MOVE STOK-LINE(WS-I:8) TO WS-WORD
-               INSPECT WS-WORD CONVERTING "abcdefghijklmnopqrstuvwxyz"
-                   TO "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+               INSPECT WS-WORD REPLACING ALL "e" BY "E" ALL "n" BY "N"
+                   ALL "d" BY "D" ALL "x" BY "X" ALL "c" BY "C"
            END-IF
            IF WS-WORD = "END-EXEC"
                ADD 8 TO WS-I

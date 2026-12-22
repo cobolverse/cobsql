@@ -23,7 +23,8 @@
       *>       digits after the 15th are noise.
            05  SNUM-APPROX             PIC X.
                88  SNUM-IS-APPROX          VALUE "Y".
-           05  SNUM-VALUE.
+           05  SNUM-VALUE              PIC X(39).
+           05  SNUM-VALUE-PARTS REDEFINES SNUM-VALUE.
                10  SNUM-SIGN           PIC X.
                10  SNUM-DIGIT          PIC X OCCURS 38 TIMES.
       *>       Out: "Y" when nonzero digits after the point were cut.
