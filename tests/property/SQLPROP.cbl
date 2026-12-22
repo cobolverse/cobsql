@@ -55,7 +55,8 @@
            END-IF
            MOVE WS-SEED TO WS-STATE
            PERFORM RUN-CASE
-               VARYING WS-CASE FROM 1 BY 1 UNTIL WS-CASE > WS-CASES
+               VARYING WS-CASE FROM 1 BY 1
+               UNTIL WS-CASE > WS-CASES OR WS-FAILS > 20
            IF WS-FAILS > 0
                DISPLAY "PROPERTIES FAILED: " WS-FAILS " of " WS-CASES
                    " cases, PROP_SEED=" WS-SEED
@@ -164,7 +165,7 @@
            MOVE 1 TO STOK-POS
            MOVE 1 TO WS-AFTER
            CALL "SQLTOK" USING STOK-REC
-           PERFORM UNTIL STOK-END
+           PERFORM UNTIL STOK-END OR WS-FAILS > 20
                IF STOK-START < WS-AFTER OR STOK-SIZE = 0
                        OR STOK-POS NOT = STOK-START + STOK-SIZE
                        OR STOK-POS > STOK-LEN + 1

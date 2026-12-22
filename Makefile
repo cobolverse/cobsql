@@ -56,7 +56,7 @@ test: ## every test suite: unit, property, golden, db
 	@scripts/test.sh
 
 test-fast: ## unit, property (fewer cases) and golden: what mutation runs
-	@PROP_CASES=$${PROP_CASES:-1000} scripts/test.sh unit property golden
+	@TEST_FAST=1 TEST_TIMEOUT=30 PROP_CASES=$${PROP_CASES:-1000} scripts/test.sh unit property golden
 
 unit property golden db: ## one suite (db: SQLite, and Postgres if it can)
 	@scripts/test.sh $@

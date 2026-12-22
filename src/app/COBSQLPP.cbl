@@ -2415,4 +2415,9 @@
                    FUNCTION TRIM(WS-ED) ": error: "
                    FUNCTION TRIM(WS-MSG) UPON SYSERR
            END-IF
-           MOVE SPACES TO WS-MSG.
+           MOVE SPACES TO WS-MSG
+           IF WS-ERRORS >= 100
+               DISPLAY "cobsqlpp: too many errors" UPON SYSERR
+               MOVE 1 TO RETURN-CODE
+               STOP RUN
+           END-IF.

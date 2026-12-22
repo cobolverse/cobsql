@@ -19,6 +19,12 @@ TEST_COBFLAGS=${TEST_COBFLAGS:--debug}
 export COB_CFLAGS=${COB_CFLAGS:--pipe -std=gnu17}
 OUT=build/test-results
 mkdir -p "$OUT" build/bin
+# TEST_FAST=1 (make test-fast, for mutation testing) stops at the first
+# suite that fails and builds only the preprocessor. A broken program may
+# loop for ever, or print for ever: LIMIT and ulimit end that.
+TEST_FAST=${TEST_FAST:-}
+LIMIT=${TEST_TIMEOUT:-300}
+ulimit -f 1000000
 suites=("$@")
 [ ${#suites[@]} -eq 0 ] && suites=(unit property golden db)
 
@@ -32,7 +38,7 @@ record() { # suite passed failed seconds
 
 run_unit() {
   local start=$SECONDS log=$OUT/unit.log
-  python3 third_party/cutlass/cutlass.py tests/unit -I src/copy \
+  timeout "$LIMIT" python3 third_party/cutlass/cutlass.py tests/unit -I src/copy \
     --cobc-flags="$TEST_COBFLAGS" --junit "$OUT/unit.xml" 2>&1 \
     | grep -v -e _FORTIFY_SOURCE -e 'previous definition' | tee "$log"
   local summary passed failed errors
@@ -59,7 +65,7 @@ run_property() {
          "$prog" src/lib/*.cbl; then
       echo "property: $prog does not compile"
       failed=$((failed + 1))
-    elif "./build/bin/$name"; then
+    elif timeout "$LIMIT" "./build/bin/$name"; then
       passed=$((passed + 1))
     else
       failed=$((failed + 1))
@@ -73,7 +79,9 @@ run_property() {
 # it writes must also compile.
 run_golden() {
   local start=$SECONDS passed=0 failed=0 root=$PWD name dir got_rc problem free
-  if ! make --no-print-directory -s build; then
+  local what=build
+  [ -z "$TEST_FAST" ] || what=build/cobsqlpp
+  if ! make --no-print-directory -s $what; then
     record golden 0 1 0
     return
   fi
@@ -83,7 +91,7 @@ run_golden() {
     read -r -a args < "$argfile"
     dir=$root/build/golden/$name
     mkdir -p "$dir"
-    (cd tests/golden && "$root/build/cobsqlpp" "${args[@]}" \
+    (cd tests/golden && timeout "$LIMIT" "$root/build/cobsqlpp" "${args[@]}" \
       > "$dir/out.txt" 2> "$dir/err.txt")
     got_rc=$?
     problem=''
@@ -158,6 +166,7 @@ for s in "${suites[@]}"; do
     db) run_db ;;
     *) echo "scripts/test.sh: no suite '$s' (unit, property, golden, db)"; exit 2 ;;
   esac
+  if [ -n "$TEST_FAST" ] && [ "$failed_suites" -ne 0 ]; then exit 1; fi
 done
 
 python3 - "$OUT" "${suites[@]}" <<'PY'
