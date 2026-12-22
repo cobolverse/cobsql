@@ -7,7 +7,7 @@
       *       changes nothing                              TC-NUM-P2   *
       *   P3  the tokens of a line, and the blanks between them, are   *
       *       the whole line                               TC-TOK-P1   *
-      * And SQLCOD answers when it is CALLed               TC-COD-001   *
+      * And SQLCOD answers when it is CALLed              TC-COD-001   *
       * PROP_SEED (env) picks the run; PROP_CASES the count. Every     *
       * failure prints the seed and the input, so it can be replayed.  *
       * The generator is a plain LCG, not FUNCTION RANDOM: the same    *
