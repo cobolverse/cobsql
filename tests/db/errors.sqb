@@ -1,5 +1,5 @@
-      * TC-RUN-020 to TC-RUN-027: SQLCODEs, transactions, dynamic SQL
-      * and the DB2 spellings.
+      * SQLCODEs, transactions, dynamic SQL and the DB2 spellings
+      * (specs: runtime).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ERRORS.
        DATA DIVISION.
@@ -16,13 +16,15 @@
                s VARCHAR(10) NOT NULL, CHECK (k < 100)) END-EXEC
            EXEC SQL INSERT INTO t VALUES (1, 'one') END-EXEC
            EXEC SQL COMMIT END-EXEC
+      *    No row (TC-RUN-020)
            EXEC SQL SELECT s INTO :S FROM t WHERE k = 9 END-EXEC
            PERFORM SHOW-CODE
            EXEC SQL DELETE FROM t WHERE k = 9 END-EXEC
            PERFORM SHOW-CODE
+      *    Errors (TC-RUN-021)
            EXEC SQL INSERT INTO t VALUES (1, 'uno') END-EXEC
            PERFORM SHOW-CODE
-      *    The transaction goes on after an error
+      *    The transaction goes on after an error (TC-RUN-022)
            EXEC SQL UPDATE t SET s = 'uno' WHERE k = 1 END-EXEC
            PERFORM SHOW-CODE
            EXEC SQL INSERT INTO t VALUES (2, NULL) END-EXEC
@@ -38,6 +40,7 @@
            EXEC SQL INSERT INTO t VALUES (2, 'two') END-EXEC
            EXEC SQL SELECT s INTO :S FROM t END-EXEC
            PERFORM SHOW-CODE
+      *    Undo a part (TC-RUN-023)
            EXEC SQL SAVEPOINT a END-EXEC
            EXEC SQL DELETE FROM t END-EXEC
            DISPLAY "deleted " SQLERRD(3)
@@ -46,7 +49,7 @@
            EXEC SQL COMMIT END-EXEC
            EXEC SQL SELECT COUNT(*) INTO :N FROM t END-EXEC
            DISPLAY N
-      *    Dynamic SQL
+      *    Dynamic SQL (TC-RUN-024)
            MOVE "INSERT INTO t (k, s) VALUES (?, ?)" TO SQL-TEXT
            EXEC SQL PREPARE ins FROM :SQL-TEXT END-EXEC
            PERFORM VARYING K FROM 10 BY 1 UNTIL K > 12
@@ -54,6 +57,7 @@
                EXEC SQL EXECUTE ins USING :K, :S END-EXEC
            END-PERFORM
            PERFORM SHOW-CODE
+      *    A cursor for it (TC-RUN-025)
            MOVE "SELECT k FROM t WHERE k >= ? ORDER BY k" TO SQL-TEXT
            EXEC SQL PREPARE sel FROM :SQL-TEXT END-EXEC
            EXEC SQL DECLARE dc CURSOR FOR sel END-EXEC
@@ -68,7 +72,7 @@
            EXEC SQL EXECUTE IMMEDIATE 'DELETE FROM t WHERE k > 9'
            END-EXEC
            DISPLAY "deleted " SQLERRD(3)
-      *    DB2 spellings
+      *    DB2 spellings (TC-RUN-026)
            EXEC SQL SET :N = 6 * 7 END-EXEC
            DISPLAY N
            EXEC SQL SELECT CURRENT DATE INTO :D FROM SYSIBM.SYSDUMMY1
@@ -80,6 +84,7 @@
            PERFORM SHOW-CODE
            DISPLAY N
            EXEC SQL COMMIT END-EXEC
+      *    No such target (TC-RUN-027)
            EXEC SQL CONNECT TO nowhere END-EXEC
            PERFORM SHOW-CODE
            STOP RUN.

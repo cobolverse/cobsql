@@ -1,4 +1,4 @@
-      * TC-RUN-010 to TC-RUN-016: cursors.
+      * Cursors (specs: runtime).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CURSORS.
        DATA DIVISION.
@@ -22,12 +22,12 @@
                WHERE k > :LOW-KEY ORDER BY k END-EXEC
            EXEC SQL DECLARE c2 CURSOR WITH HOLD FOR SELECT k FROM t
                ORDER BY k DESC END-EXEC
-      *    Not open yet
+      *    Not open yet (TC-RUN-010)
            EXEC SQL FETCH c1 INTO :KEY-1, :AMOUNT END-EXEC
            PERFORM SHOW-CODE
            EXEC SQL CLOSE c1 END-EXEC
            PERFORM SHOW-CODE
-      *    More rows than one trip to the server brings
+      *    More rows than one trip to the server brings (TC-RUN-011)
            MOVE 0 TO LOW-KEY ROWS-READ
            EXEC SQL OPEN c1 END-EXEC
            EXEC SQL OPEN c1 END-EXEC
@@ -41,7 +41,7 @@
            DISPLAY ROWS-READ " " KEY-1 " " AMOUNT
            EXEC SQL CLOSE c1 END-EXEC
            PERFORM SHOW-CODE
-      *    The value of the host variable at OPEN counts
+      *    The value of the host variable at OPEN counts (TC-RUN-012)
            MOVE 248 TO LOW-KEY
            EXEC SQL OPEN c1 END-EXEC
            MOVE 0 TO LOW-KEY
@@ -49,17 +49,18 @@
            EXEC SQL FETCH c1 INTO :KEY-1, :AMOUNT END-EXEC
            EXEC SQL FETCH c2 INTO :KEY-2 END-EXEC
            DISPLAY KEY-1 " " KEY-2
-      *    COMMIT closes c1 but not c2
+      *    COMMIT closes c1 but not c2 (TC-RUN-013)
            EXEC SQL COMMIT END-EXEC
            EXEC SQL FETCH c1 INTO :KEY-1, :AMOUNT END-EXEC
            PERFORM SHOW-CODE
            EXEC SQL FETCH FROM c2 INTO :KEY-2 END-EXEC
            PERFORM SHOW-CODE
            DISPLAY KEY-2
+      *    ROLLBACK closes that one too (TC-RUN-014)
            EXEC SQL ROLLBACK END-EXEC
            EXEC SQL FETCH c2 INTO :KEY-2 END-EXEC
            PERFORM SHOW-CODE
-      *    Positioned UPDATE and DELETE
+      *    Positioned UPDATE and DELETE (TC-RUN-015)
            EXEC SQL DECLARE c3 CURSOR FOR SELECT k, a FROM t
                WHERE k <= 4 FOR UPDATE OF a END-EXEC
            EXEC SQL OPEN c3 END-EXEC
@@ -79,6 +80,7 @@
            EXEC SQL SELECT COUNT(*), SUM(a) INTO :KEY-1, :AMOUNT FROM t
                WHERE k <= 4 END-EXEC
            DISPLAY KEY-1 " " AMOUNT
+      *    Undone (TC-RUN-016)
            EXEC SQL ROLLBACK END-EXEC
            EXEC SQL SELECT COUNT(*) INTO :KEY-1 FROM t END-EXEC
            DISPLAY KEY-1
