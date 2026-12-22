@@ -1,0 +1,97 @@
+      * TC-PP-020 TC-PP-021 TC-PP-022: several programs, sections that
+      * are missing, WHENEVER, and members with SQL in them.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FIRST-ONE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+      *> Added by cobsqlpp: what the CALLs pass.
+       COPY SQLCA.
+       01  CSQL-GO PIC X(8) VALUE "GO".
+       01  CSQL-END PIC X(8) VALUE "END".
+       01  CSQL-WORK.
+           05  CSQL-SET PIC X.
+           05  CSQL-IND PIC S9(9) SIGN LEADING SEPARATE.
+           05  CSQL-VLEN PIC S9(9) SIGN LEADING SEPARATE.
+       01  CSQL-S1.
+           05  PIC X(8)  VALUE "COMMIT".
+           05  PIC X(32) VALUE "FIRST-ONE".
+           05  PIC X(30) VALUE SPACES.
+           05  PIC X(4)  VALUE "NNNN".
+           05  PIC 9(5)  VALUE 0.
+       PROCEDURE DIVISION.
+      *    EXEC SQL COMMIT END-EXEC
+           CALL "COBSQL" USING SQLCA CSQL-S1
+           CALL "COBSQL" USING SQLCA CSQL-GO.
+           CALL "SECOND-ONE" USING BY CONTENT 5
+           EXEC CICS RETURN END-EXEC
+           STOP RUN.
+       END PROGRAM FIRST-ONE.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SECOND-ONE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+      *> Added by cobsqlpp: what the CALLs pass.
+       COPY SQLCA.
+       01  CSQL-GO PIC X(8) VALUE "GO".
+       01  CSQL-END PIC X(8) VALUE "END".
+       01  CSQL-WORK.
+           05  CSQL-SET PIC X.
+           05  CSQL-IND PIC S9(9) SIGN LEADING SEPARATE.
+           05  CSQL-VLEN PIC S9(9) SIGN LEADING SEPARATE.
+       01  CSQL-N0 PIC S9(38) SIGN LEADING SEPARATE.
+       01  CSQL-V1.
+           05  PIC X(19) VALUE "IN      N0000400N0N".
+           05  PIC X(40) VALUE "K".
+       01  CSQL-S1.
+           05  PIC X(8)  VALUE "EXEC".
+           05  PIC X(32) VALUE "SECOND-ONE".
+           05  PIC X(30) VALUE SPACES.
+           05  PIC X(4)  VALUE "NNNN".
+           05  PIC 9(5)  VALUE 26.
+           05  PIC X(26) VALUE "DELETE FROM t WHERE k = $1".
+       01  CSQL-S2.
+           05  PIC X(8)  VALUE "EXEC".
+           05  PIC X(32) VALUE "SECOND-ONE".
+           05  PIC X(30) VALUE SPACES.
+           05  PIC X(4)  VALUE "NNNN".
+           05  PIC 9(5)  VALUE 13.
+           05  PIC X(13) VALUE "DELETE FROM t".
+       LINKAGE SECTION.
+       01  K               PIC 9(4).
+       PROCEDURE DIVISION USING K.
+       MAIN-LOGIC.
+      *    EXEC SQL WHENEVER SQLERROR GO TO FAILED END-EXEC
+           CONTINUE.
+      *    EXEC SQL WHENEVER NOT FOUND PERFORM NO-ROW END-EXEC
+           CONTINUE.
+      *    EXEC SQL WHENEVER SQLWARNING DO PERFORM NO-ROW END-EXEC
+           CONTINUE.
+      *    EXEC SQL INCLUDE section END-EXEC
+      *    EXEC SQL DELETE FROM t WHERE k = :K END-EXEC
+           CALL "COBSQL" USING SQLCA CSQL-S1
+           MOVE K TO CSQL-N0
+           CALL "COBSQL" USING SQLCA CSQL-V1 CSQL-N0 CSQL-WORK
+           CALL "COBSQL" USING SQLCA CSQL-GO
+           IF SQLCODE < 0 GO TO FAILED END-IF
+           IF SQLCODE = 100 PERFORM NO-ROW END-IF
+           IF SQLWARN0 = "W" PERFORM NO-ROW END-IF.
+      *    EXEC SQL WHENEVER NOT FOUND CONTINUE END-EXEC
+           CONTINUE.
+      *    EXEC SQL WHENEVER SQLERROR STOP END-EXEC
+           CONTINUE.
+      *    EXEC SQL WHENEVER SQLWARNING CONTINUE END-EXEC
+           CONTINUE.
+      *    EXEC SQL DELETE FROM t END-EXEC
+           CALL "COBSQL" USING SQLCA CSQL-S2
+           CALL "COBSQL" USING SQLCA CSQL-GO
+           IF SQLCODE < 0 STOP RUN END-IF.
+           GOBACK.
+       NO-ROW.
+           DISPLAY "none".
+       FAILED.
+           GOBACK.
+       END PROGRAM SECOND-ONE.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NO-SQL.
+       PROCEDURE DIVISION.
+           GOBACK.

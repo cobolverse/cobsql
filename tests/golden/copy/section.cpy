@@ -1,0 +1,1 @@
+           EXEC SQL DELETE FROM t WHERE k = :K END-EXEC.

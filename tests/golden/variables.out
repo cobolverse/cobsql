@@ -1,0 +1,215 @@
+      * TC-PP-010 TC-PP-011 TC-PP-012: host variables.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. VARIABLES.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+      *> Added by cobsqlpp: what the CALLs pass.
+       01  CSQL-GO PIC X(8) VALUE "GO".
+       01  CSQL-END PIC X(8) VALUE "END".
+       01  CSQL-WORK.
+           05  CSQL-SET PIC X.
+           05  CSQL-IND PIC S9(9) SIGN LEADING SEPARATE.
+           05  CSQL-VLEN PIC S9(9) SIGN LEADING SEPARATE.
+       01  CSQL-N0 PIC S9(38) SIGN LEADING SEPARATE.
+       01  CSQL-N1 PIC S9(37)V9(1) SIGN LEADING SEPARATE.
+       01  CSQL-N18 PIC S9(20)V9(18) SIGN LEADING SEPARATE.
+       01  CSQL-N38 PIC SV9(38) SIGN LEADING SEPARATE.
+       01  CSQL-V1.
+           05  PIC X(19) VALUE "IN      N0000300N0N".
+           05  PIC X(40) VALUE "A".
+       01  CSQL-V2.
+           05  PIC X(19) VALUE "IN      C0000200N0N".
+           05  PIC X(40) VALUE "B".
+       01  CSQL-V3.
+           05  PIC X(19) VALUE "IN      N0000501Y0N".
+           05  PIC X(40) VALUE "C".
+       01  CSQL-V4.
+           05  PIC X(19) VALUE "IN      V0003000Y0N".
+           05  PIC X(40) VALUE "D".
+       01  CSQL-V5.
+           05  PIC X(19) VALUE "IN      N0000500N0N".
+           05  PIC X(40) VALUE "A".
+       01  CSQL-V6.
+           05  PIC X(19) VALUE "IN      C0000200N0Y".
+           05  PIC X(40) VALUE "B".
+       01  CSQL-V7.
+           05  PIC X(19) VALUE "OUT     N0000300N0N".
+           05  PIC X(40) VALUE "A".
+       01  CSQL-V8.
+           05  PIC X(19) VALUE "OUT     C0000200N0N".
+           05  PIC X(40) VALUE "B".
+       01  CSQL-V9.
+           05  PIC X(19) VALUE "OUT     N0000501Y0Y".
+           05  PIC X(40) VALUE "C".
+       01  CSQL-V10.
+           05  PIC X(19) VALUE "OUT     V0003000Y0Y".
+           05  PIC X(40) VALUE "D".
+       01  CSQL-V11.
+           05  PIC X(19) VALUE "OUT     N0000700Y0N".
+           05  PIC X(40) VALUE "P1".
+       01  CSQL-V12.
+           05  PIC X(19) VALUE "OUT     N0003618Y0N".
+           05  PIC X(40) VALUE "P2".
+       01  CSQL-V13.
+           05  PIC X(19) VALUE "OUT     N0002000Y2N".
+           05  PIC X(40) VALUE "N1".
+       01  CSQL-V14.
+           05  PIC X(19) VALUE "OUT     N0002000N4N".
+           05  PIC X(40) VALUE "N2".
+       01  CSQL-V15.
+           05  PIC X(19) VALUE "OUT     N0002000N4N".
+           05  PIC X(40) VALUE "N3".
+       01  CSQL-V16.
+           05  PIC X(19) VALUE "OUT     N0003838N0N".
+           05  PIC X(40) VALUE "F".
+       01  CSQL-V17.
+           05  PIC X(19) VALUE "OUT     C0000400N0N".
+           05  PIC X(40) VALUE "MEMBER-1".
+       01  CSQL-V18.
+           05  PIC X(19) VALUE "OUT     N0000400N0N".
+           05  PIC X(40) VALUE "MEMBER-2".
+       01  CSQL-S1.
+           05  PIC X(8)  VALUE "EXEC".
+           05  PIC X(32) VALUE "VARIABLES".
+           05  PIC X(30) VALUE SPACES.
+           05  PIC X(4)  VALUE "NNNN".
+           05  PIC 9(5)  VALUE 34.
+           05  PIC X(33) VALUE "INSERT INTO t VALUES ($1,$2,$3,$4".
+           05  PIC X(1) VALUE ")".
+       01  CSQL-S2.
+           05  PIC X(8)  VALUE "EXEC".
+           05  PIC X(32) VALUE "VARIABLES".
+           05  PIC X(30) VALUE SPACES.
+           05  PIC X(4)  VALUE "NNNN".
+           05  PIC 9(5)  VALUE 33.
+           05  PIC X(33) VALUE "INSERT INTO t VALUES ($1, $2, $3)".
+       01  CSQL-S3.
+           05  PIC X(8)  VALUE "SELECT".
+           05  PIC X(32) VALUE "VARIABLES".
+           05  PIC X(30) VALUE SPACES.
+           05  PIC X(4)  VALUE "NNNN".
+           05  PIC 9(5)  VALUE 24.
+           05  PIC X(24) VALUE "SELECT a, b, c, d FROM t".
+       01  CSQL-S4.
+           05  PIC X(8)  VALUE "SELECT".
+           05  PIC X(32) VALUE "VARIABLES".
+           05  PIC X(30) VALUE SPACES.
+           05  PIC X(4)  VALUE "NNNN".
+           05  PIC 9(5)  VALUE 15.
+           05  PIC X(15) VALUE "SELECT * FROM t".
+       01  CSQL-S5.
+           05  PIC X(8)  VALUE "SELECT".
+           05  PIC X(32) VALUE "VARIABLES".
+           05  PIC X(30) VALUE SPACES.
+           05  PIC X(4)  VALUE "NNNN".
+           05  PIC 9(5)  VALUE 15.
+           05  PIC X(15) VALUE "SELECT * FROM t".
+       01  CSQL-S6.
+           05  PIC X(8)  VALUE "COMMIT".
+           05  PIC X(32) VALUE "VARIABLES".
+           05  PIC X(30) VALUE SPACES.
+           05  PIC X(4)  VALUE "NNNN".
+           05  PIC 9(5)  VALUE 0.
+       01  CSQL-S7.
+           05  PIC X(8)  VALUE "ROLLBACK".
+           05  PIC X(32) VALUE "VARIABLES".
+           05  PIC X(30) VALUE SPACES.
+           05  PIC X(4)  VALUE "NNNN".
+           05  PIC 9(5)  VALUE 0.
+       COPY SQLCA.
+       COPY members.
+       01  ROW-1.
+           05  KEY-PART.
+               10  A       PIC 9(3).
+               10  B       PIC X(2).
+           05  C           PIC S9(4)V9 COMP-3.
+           05  D.
+               49  D-LEN   PIC S9(4) COMP-5.
+               49  D-TEXT  PIC X(30).
+       01  ROW-2.
+           05  A           PIC 9(5) COMP.
+           05  B           PIC X(7).
+       01  NUMS            USAGE COMP-3.
+           05  P1          PIC S9(7).
+           05  P2          PIC S9(18)V9(18).
+       01  BINS.
+           05  N1          PIC S9(4) COMP-5.
+           05  N2          BINARY-LONG UNSIGNED.
+           05  N3          PIC 9(9) COMPUTATIONAL-5.
+       01  LITERAL-1       PIC X(3) VALUE "PIC".
+       01  F               PICTURE IS V9(38).
+       01  I1              PIC S9(4) COMP-5.
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+      * A group is its fields, a name in two groups needs one of them
+      *    EXEC SQL INSERT INTO t VALUES (:ROW-1) END-EXEC
+           CALL "COBSQL" USING SQLCA CSQL-S1
+           MOVE A OF KEY-PART OF ROW-1 TO CSQL-N0
+           CALL "COBSQL" USING SQLCA CSQL-V1 CSQL-N0 CSQL-WORK
+           CALL "COBSQL" USING SQLCA CSQL-V2 B OF KEY-PART OF ROW-1
+               CSQL-WORK
+           MOVE C TO CSQL-N1
+           CALL "COBSQL" USING SQLCA CSQL-V3 CSQL-N1 CSQL-WORK
+           MOVE D-LEN TO CSQL-VLEN
+           CALL "COBSQL" USING SQLCA CSQL-V4 D-TEXT CSQL-WORK
+           CALL "COBSQL" USING SQLCA CSQL-GO
+      *    EXEC SQL INSERT INTO t VALUES (:ROW-2.A, :ROW-1.KEY-PART.A,
+      *        :ROW-1.B:I1) END-EXEC
+           CALL "COBSQL" USING SQLCA CSQL-S2
+           MOVE A OF ROW-2 TO CSQL-N0
+           CALL "COBSQL" USING SQLCA CSQL-V5 CSQL-N0 CSQL-WORK
+           MOVE A OF KEY-PART OF ROW-1 TO CSQL-N0
+           CALL "COBSQL" USING SQLCA CSQL-V1 CSQL-N0 CSQL-WORK
+           MOVE I1 TO CSQL-IND
+           CALL "COBSQL" USING SQLCA CSQL-V6 B OF KEY-PART OF ROW-1
+               CSQL-WORK
+           CALL "COBSQL" USING SQLCA CSQL-GO
+      *    EXEC SQL SELECT a, b, c, d INTO :KEY-PART, :C INDICATOR :I1,
+      *        :D:I1 FROM t END-EXEC
+           CALL "COBSQL" USING SQLCA CSQL-S3
+           CALL "COBSQL" USING SQLCA CSQL-GO
+           CALL "COBSQL" USING SQLCA CSQL-V7 CSQL-N0 CSQL-WORK
+           IF CSQL-SET = "Y" MOVE CSQL-N0 TO A OF KEY-PART OF ROW-1
+               END-IF
+           CALL "COBSQL" USING SQLCA CSQL-V8 B OF KEY-PART OF ROW-1
+               CSQL-WORK
+           CALL "COBSQL" USING SQLCA CSQL-V9 CSQL-N1 CSQL-WORK
+           IF CSQL-SET = "Y" MOVE CSQL-N1 TO C END-IF
+           IF CSQL-SET NOT = "N" MOVE CSQL-IND TO I1 END-IF
+           CALL "COBSQL" USING SQLCA CSQL-V10 D-TEXT CSQL-WORK
+           IF CSQL-SET = "Y" MOVE CSQL-VLEN TO D-LEN END-IF
+           IF CSQL-SET NOT = "N" MOVE CSQL-IND TO I1 END-IF
+           CALL "COBSQL" USING SQLCA CSQL-END
+      *    EXEC SQL SELECT * INTO :NUMS, :BINS, :F FROM t END-EXEC
+           CALL "COBSQL" USING SQLCA CSQL-S4
+           CALL "COBSQL" USING SQLCA CSQL-GO
+           CALL "COBSQL" USING SQLCA CSQL-V11 CSQL-N0 CSQL-WORK
+           IF CSQL-SET = "Y" MOVE CSQL-N0 TO P1 END-IF
+           CALL "COBSQL" USING SQLCA CSQL-V12 CSQL-N18 CSQL-WORK
+           IF CSQL-SET = "Y" MOVE CSQL-N18 TO P2 END-IF
+           CALL "COBSQL" USING SQLCA CSQL-V13 CSQL-N0 CSQL-WORK
+           IF CSQL-SET = "Y" MOVE CSQL-N0 TO N1 END-IF
+           CALL "COBSQL" USING SQLCA CSQL-V14 CSQL-N0 CSQL-WORK
+           IF CSQL-SET = "Y" MOVE CSQL-N0 TO N2 END-IF
+           CALL "COBSQL" USING SQLCA CSQL-V15 CSQL-N0 CSQL-WORK
+           IF CSQL-SET = "Y" MOVE CSQL-N0 TO N3 END-IF
+           CALL "COBSQL" USING SQLCA CSQL-V16 CSQL-N38 CSQL-WORK
+           IF CSQL-SET = "Y" MOVE CSQL-N38 TO F END-IF
+           CALL "COBSQL" USING SQLCA CSQL-END
+      *    EXEC SQL SELECT * INTO :MEMBER-1, :MEMBER-2 FROM t END-EXEC
+           CALL "COBSQL" USING SQLCA CSQL-S5
+           CALL "COBSQL" USING SQLCA CSQL-GO
+           CALL "COBSQL" USING SQLCA CSQL-V17 MEMBER-1 CSQL-WORK
+           CALL "COBSQL" USING SQLCA CSQL-V18 CSQL-N0 CSQL-WORK
+           IF CSQL-SET = "Y" MOVE CSQL-N0 TO MEMBER-2 END-IF
+           CALL "COBSQL" USING SQLCA CSQL-END
+           IF I1 = 1
+      *              EXEC SQL COMMIT END-EXEC
+           CALL "COBSQL" USING SQLCA CSQL-S6
+           CALL "COBSQL" USING SQLCA CSQL-GO
+                                              ELSE
+      *        EXEC SQL ROLLBACK END-EXEC
+           CALL "COBSQL" USING SQLCA CSQL-S7
+           CALL "COBSQL" USING SQLCA CSQL-GO
+                                          END-IF
+           STOP RUN.

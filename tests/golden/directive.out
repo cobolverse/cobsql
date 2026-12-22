@@ -1,0 +1,27 @@
+       >>SOURCE FORMAT IS FREE
+*> TC-PP-024: the source says which format it is in.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. DIRECTIVE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+      *> Added by cobsqlpp: what the CALLs pass.
+       COPY SQLCA.
+       01  CSQL-GO PIC X(8) VALUE "GO".
+       01  CSQL-END PIC X(8) VALUE "END".
+       01  CSQL-WORK.
+           05  CSQL-SET PIC X.
+           05  CSQL-IND PIC S9(9) SIGN LEADING SEPARATE.
+           05  CSQL-VLEN PIC S9(9) SIGN LEADING SEPARATE.
+       01  CSQL-S1.
+           05  PIC X(8)  VALUE "COMMIT".
+           05  PIC X(32) VALUE "DIRECTIVE".
+           05  PIC X(30) VALUE SPACES.
+           05  PIC X(4)  VALUE "NNNN".
+           05  PIC 9(5)  VALUE 0.
+PROCEDURE DIVISION.
+*> EXEC SQL
+*>   COMMIT
+*> END-EXEC
+           CALL "COBSQL" USING SQLCA CSQL-S1
+           CALL "COBSQL" USING SQLCA CSQL-GO
+STOP RUN.

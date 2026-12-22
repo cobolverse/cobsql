@@ -1,0 +1,61 @@
+      * TC-PP-001 TC-PP-002 TC-PP-003 TC-PP-004: each statement.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. "Statements".
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+           EXEC SQL INCLUDE SQLCA END-EXEC.
+           EXEC SQL BEGIN DECLARE SECTION END-EXEC.
+       77  N            PIC 9(4).
+       77  S            PIC X(10).
+       77  T            PIC S9(3)V99 COMP-3.
+       77  U            PIC X(20).
+           EXEC SQL END DECLARE SECTION END-EXEC.
+           EXEC SQL DECLARE item TABLE (n INTEGER, s CHAR(10)) END-EXEC.
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           EXEC SQL CONNECT END-EXEC.
+           EXEC SQL CONNECT TO 'sqlite:it''s.db' END-EXEC.
+           EXEC SQL CONNECT TO :S USER :U USING :S END-EXEC.
+           EXEC SQL CONNECT TO stock USER :U IDENTIFIED BY :S END-EXEC.
+           EXEC SQL INSERT INTO item VALUES (:N, "s", 'it''s') END-EXEC.
+           EXEC SQL SELECT n, s INTO :N, :S FROM item -- comment
+               WHERE n = (SELECT MAX(n) FROM item WHERE s <> :S)
+           END-EXEC.
+           EXEC SQL SELECT a::integer INTO :N FROM item END-EXEC.
+           EXEC SQL
+               WITH x AS (SELECT 1) SELECT * INTO :N FROM x
+           END-EXEC.
+           EXEC SQL SET :N = :N + 1 END-EXEC.
+           EXEC SQL SET search_path = stock END-EXEC.
+           EXEC SQL UPDATE item SET n = n+:N END-EXEC.
+           EXEC SQL DECLARE c1 CURSOR FOR
+               SELECT n FROM item WHERE n > :N AND s = :S END-EXEC.
+           EXEC SQL DECLARE c-2 CURSOR WITH HOLD FOR SELECT s FROM item
+               FOR UPDATE OF s END-EXEC.
+           EXEC SQL OPEN c1 END-EXEC.
+           EXEC SQL FETCH NEXT FROM c1 INTO :N END-EXEC.
+           EXEC SQL OPEN C-2 END-EXEC.
+           EXEC SQL FETCH c-2 INTO :S END-EXEC.
+           EXEC SQL UPDATE item SET n = :N WHERE CURRENT OF c-2
+           END-EXEC.
+           EXEC SQL DELETE FROM item WHERE CURRENT OF c-2 END-EXEC.
+           EXEC SQL CLOSE c1 END-EXEC.
+           EXEC SQL PREPARE p1 FROM :S END-EXEC.
+           EXEC SQL PREPARE p2 FROM 'DELETE FROM item' END-EXEC.
+           EXEC SQL EXECUTE p1 USING :N, :T END-EXEC.
+           EXEC SQL EXECUTE p2 END-EXEC.
+           EXEC SQL DECLARE c3 CURSOR FOR p1 END-EXEC.
+           EXEC SQL OPEN c3 USING :N END-EXEC.
+           EXEC SQL EXECUTE IMMEDIATE :S END-EXEC.
+           EXEC SQL SAVEPOINT a END-EXEC.
+           EXEC SQL ROLLBACK TO SAVEPOINT a END-EXEC.
+           EXEC SQL COMMIT WORK END-EXEC.
+           EXEC SQL ROLLBACK END-EXEC.
+           EXEC SQL SELECT CURRENT DATE, CURRENT TIMESTAMP INTO :S, :U
+               FROM SYSIBM.SYSDUMMY1 WITH UR END-EXEC.
+           EXEC SQL SELECT n INTO :N FROM item
+               FETCH FIRST 5 ROWS ONLY OPTIMIZE FOR 1 ROW END-EXEC.
+           EXEC SQL SELECT n INTO :N FROM item
+               FETCH FIRST ROW ONLY FOR FETCH ONLY END-EXEC.
+           EXEC SQL DISCONNECT CURRENT END-EXEC.
+           STOP RUN.

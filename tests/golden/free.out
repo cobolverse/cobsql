@@ -1,0 +1,41 @@
+*> TC-PP-023: free format.
+identification division.
+program-id. free-one.
+data division.
+working-storage section.
+      *> Added by cobsqlpp: what the CALLs pass.
+       COPY SQLCA.
+       01  CSQL-GO PIC X(8) VALUE "GO".
+       01  CSQL-END PIC X(8) VALUE "END".
+       01  CSQL-WORK.
+           05  CSQL-SET PIC X.
+           05  CSQL-IND PIC S9(9) SIGN LEADING SEPARATE.
+           05  CSQL-VLEN PIC S9(9) SIGN LEADING SEPARATE.
+       01  CSQL-N2 PIC S9(36)V9(2) SIGN LEADING SEPARATE.
+       01  CSQL-V1.
+           05  PIC X(19) VALUE "IN      C0001000N0N".
+           05  PIC X(40) VALUE "WHO".
+       01  CSQL-V2.
+           05  PIC X(19) VALUE "OUT     N0000702Y0N".
+           05  PIC X(40) VALUE "TOTAL".
+       01  CSQL-S1.
+           05  PIC X(8)  VALUE "SELECT".
+           05  PIC X(32) VALUE "FREE-ONE".
+           05  PIC X(30) VALUE SPACES.
+           05  PIC X(4)  VALUE "NNNN".
+           05  PIC 9(5)  VALUE 44.
+           05  PIC X(33) VALUE "select sum(amount) from sales whe".
+           05  PIC X(11) VALUE "re who = $1".
+01 total pic s9(5)v99 comp-3.
+01 who pic x(10) value "exec sql".
+procedure division.
+display "before".
+*> exec sql select sum(amount) into :total from sales where who = :who end-exec
+           CALL "COBSQL" USING SQLCA CSQL-S1
+           CALL "COBSQL" USING SQLCA CSQL-V1 WHO CSQL-WORK
+           CALL "COBSQL" USING SQLCA CSQL-GO
+           CALL "COBSQL" USING SQLCA CSQL-V2 CSQL-N2 CSQL-WORK
+           IF CSQL-SET = "Y" MOVE CSQL-N2 TO TOTAL END-IF
+           CALL "COBSQL" USING SQLCA CSQL-END
+                                                                                              . display total.
+stop run.

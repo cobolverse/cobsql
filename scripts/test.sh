@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 # Run the test suites and write machine-readable results.
 #
-#   scripts/test.sh                 all suites: unit property golden explorer
+#   scripts/test.sh                 all suites: unit property golden db
 #   scripts/test.sh unit golden     just those
 #   PROP_CASES=50000 scripts/test.sh property
 #
@@ -20,7 +20,7 @@ export COB_CFLAGS=${COB_CFLAGS:--pipe -std=gnu17}
 OUT=build/test-results
 mkdir -p "$OUT" build/bin
 suites=("$@")
-[ ${#suites[@]} -eq 0 ] && suites=(unit property golden explorer)
+[ ${#suites[@]} -eq 0 ] && suites=(unit property golden db)
 
 failed_suites=0
 
@@ -68,55 +68,86 @@ run_property() {
   record property "$passed" "$failed" $((SECONDS - start))
 }
 
-# The explorer's data builder (explorer/build.py), against GnuCOBOL.
-run_explorer() {
-  local start=$SECONDS log=$OUT/explorer.log passed failed
-  if ! make --no-print-directory -s build; then
-    record explorer 0 1 0
-    return
-  fi
-  python3 -m unittest -v tests/explorer/test_explorer.py > "$log" 2>&1
-  sed -n -e 's/^\(.*\) \.\.\. \(ok\|FAIL\|ERROR\|skipped.*\)$/  \2  \1/p' "$log"
-  passed=$(grep -c '\.\.\. ok$' "$log")
-  failed=$(grep -cE '\.\.\. (FAIL|ERROR)$' "$log")
-  if ! grep -qE '^(OK|FAILED)' "$log"; then
-    cat "$log"
-    failed=$((failed + 1))
-  elif [ "$failed" -ne 0 ]; then
-    sed -n '/^=\{10,\}/,$p' "$log"
-  fi
-  record explorer "$passed" "$failed" $((SECONDS - start))
-}
-
-# Each golden test runs in its own empty directory, so a program that
-# writes files can't pass by accident because of a previous run.
+# tests/golden/NAME.args is a command line for cobsqlpp, run in that
+# directory; NAME.out, NAME.err and NAME.rc are what must come back. What
+# it writes must also compile.
 run_golden() {
-  local start=$SECONDS passed=0 failed=0 root=$PWD
+  local start=$SECONDS passed=0 failed=0 root=$PWD name dir got_rc problem free
   if ! make --no-print-directory -s build; then
     record golden 0 1 0
     return
   fi
-  for input in tests/golden/*.in; do
-    local name want_rc=0 got_rc dir args=()
-    name=$(basename "${input%.in}")
-    [ -f "tests/golden/$name.rc" ] && want_rc=$(cat "tests/golden/$name.rc")
-    # NAME.args: the command-line arguments, one line, split on blanks.
-    [ -f "tests/golden/$name.args" ] && read -r -a args < "tests/golden/$name.args"
+  for argfile in tests/golden/*.args; do
+    local args=()
+    name=$(basename "${argfile%.args}")
+    read -r -a args < "$argfile"
     dir=$root/build/golden/$name
     mkdir -p "$dir"
-    (cd "$dir" && "$root/build/cobolt-map" "${args[@]}" < "$root/$input" > out.txt 2> err.txt)
+    (cd tests/golden && "$root/build/cobsqlpp" "${args[@]}" \
+      > "$dir/out.txt" 2> "$dir/err.txt")
     got_rc=$?
-    if diff -u "tests/golden/$name.out" "$dir/out.txt" > "$dir/diff.txt" \
-        && [ "$got_rc" = "$want_rc" ]; then
+    problem=''
+    diff -u "tests/golden/$name.out" "$dir/out.txt" > "$dir/diff.txt" || problem="output"
+    diff -u "tests/golden/$name.err" "$dir/err.txt" >> "$dir/diff.txt" || problem="$problem messages"
+    [ "$got_rc" = "$(cat "tests/golden/$name.rc")" ] || problem="$problem exit $got_rc"
+    if [ -z "$problem" ] && [ -f "tests/golden/$name.sqb" ] && [ "$got_rc" = 0 ]; then
+      grep -v 'EXEC CICS' "$dir/out.txt" > "$dir/$name.cob"
+      free=()
+      case " ${args[*]} " in *" --free "*) free=(-free) ;; esac
+      $COBC -fsyntax-only -Wall -Werror "${free[@]}" -I src/copy -I tests/golden/copy \
+        "$dir/$name.cob" > "$dir/diff.txt" 2>&1 || problem="does not compile"
+    fi
+    if [ -z "$problem" ]; then
       passed=$((passed + 1))
       echo "  PASS  golden $name"
     else
       failed=$((failed + 1))
-      echo "  FAIL  golden $name (exit $got_rc, want $want_rc)"
+      echo "  FAIL  golden $name ($problem)"
       sed 's/^/        /' "$dir/diff.txt"
     fi
   done
   record golden "$passed" "$failed" $((SECONDS - start))
+}
+
+# tests/db/NAME.sqb runs on each database and must print NAME.out on every
+# one. Postgres is $COBSQL_TEST_PG, or a scratch server if this machine can
+# start one (scripts/postgres.sh); COBSQL_NEED_PG=1 (CI) makes it an error
+# not to have it.
+run_db() {
+  local start=$SECONDS passed=0 failed=0 dir=build/db name db target pg
+  if ! make --no-print-directory -s build; then
+    record db 0 1 0
+    return
+  fi
+  mkdir -p "$dir"
+  pg=${COBSQL_TEST_PG:-$(scripts/postgres.sh)}
+  if [ -z "$pg" ]; then
+    echo "db: no Postgres here, so only SQLite is tested (see docs/TESTING.md)"
+    if [ -n "${COBSQL_NEED_PG:-}" ]; then failed=$((failed + 1)); fi
+  fi
+  for source in tests/db/*.sqb examples/*.sqb; do
+    name=$(basename "${source%.sqb}")
+    if ! bin/cobsql -o "$dir/$name" "$source"; then
+      echo "  FAIL  db $name does not build"
+      failed=$((failed + 1))
+      continue
+    fi
+    for db in sqlite postgres; do
+      target=$pg
+      [ "$db" = sqlite ] && target=sqlite:$dir/$name-$start-$$.db
+      [ -n "$target" ] || continue
+      COBSQL_DB=$target timeout 60 "$dir/$name" > "$dir/$name.$db" 2>&1
+      if diff -u "${source%.sqb}.out" "$dir/$name.$db" > "$dir/$name.diff"; then
+        passed=$((passed + 1))
+        echo "  PASS  db $name ($db)"
+      else
+        failed=$((failed + 1))
+        echo "  FAIL  db $name ($db)"
+        sed 's/^/        /' "$dir/$name.diff"
+      fi
+    done
+  done
+  record db "$passed" "$failed" $((SECONDS - start))
 }
 
 for s in "${suites[@]}"; do
@@ -124,8 +155,8 @@ for s in "${suites[@]}"; do
     unit) run_unit ;;
     property) run_property ;;
     golden) run_golden ;;
-    explorer) run_explorer ;;
-    *) echo "scripts/test.sh: no suite '$s' (unit, property, golden, explorer)"; exit 2 ;;
+    db) run_db ;;
+    *) echo "scripts/test.sh: no suite '$s' (unit, property, golden, db)"; exit 2 ;;
   esac
 done
 

@@ -1,0 +1,6 @@
+usage: cobsqlpp [options] program.sqb
+  Translates EXEC SQL to CALL "COBSQL".
+  -o FILE   write the COBOL here (default stdout)
+  -I DIR    look for INCLUDE and COPY members here
+  -m FILE   write, for each output line, its source
+  --free    the source is in free format

@@ -1,0 +1,57 @@
+      * TC-PP-030 TC-PP-031 TC-PP-032 TC-PP-033: every mistake is
+      * reported, with its line.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ERRORS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+           EXEC SQL INCLUDE SQLDA END-EXEC.
+           EXEC SQL INCLUDE missing END-EXEC.
+           EXEC SQL COMMIT END-EXEC.
+       01  A               PIC 9(4).
+       01  G1.
+           05  B           PIC X.
+           05  E           PIC ZZ9.
+           05  R REDEFINES E PIC X(3).
+       01  G2.
+           05  B           PIC X.
+           05  FILLER      PIC X.
+       01  T1.
+           05  T2          PIC X OCCURS 3 TIMES.
+       01  FL              COMP-2.
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           EXEC SQL SELECT 1 INTO :NOWHERE FROM t END-EXEC.
+           EXEC SQL SELECT 1 INTO :B FROM t END-EXEC.
+           EXEC SQL SELECT 1 INTO :E FROM t END-EXEC.
+           EXEC SQL SELECT 1 INTO :G2 FROM t END-EXEC.
+           EXEC SQL SELECT 1 INTO :G1 FROM t END-EXEC.
+           EXEC SQL SELECT 1 INTO :G2:A FROM t END-EXEC.
+           EXEC SQL SELECT 1 INTO :A:G2.B FROM t END-EXEC.
+           EXEC SQL SELECT 1 INTO :T2 FROM t END-EXEC.
+           EXEC SQL SELECT 1 INTO :FL FROM t END-EXEC.
+           EXEC SQL SELECT 1 FROM t END-EXEC.
+           EXEC SQL SELECT 'one FROM t END-EXEC.
+               END-EXEC.
+           EXEC SQL OPEN nope END-EXEC.
+           EXEC SQL DECLARE c1 CURSOR FOR SELECT 1 END-EXEC.
+           EXEC SQL DECLARE c1 CURSOR FOR SELECT 2 END-EXEC.
+           EXEC SQL DECLARE c2 SCROLL CURSOR FOR SELECT 2 END-EXEC.
+           EXEC SQL DECLARE c3 CURSOR END-EXEC.
+           EXEC SQL DECLARE c4 END-EXEC.
+           EXEC SQL FETCH PRIOR FROM c1 INTO :A END-EXEC.
+           EXEC SQL FETCH c1 END-EXEC.
+           EXEC SQL FETCH c1 INTO x END-EXEC.
+           EXEC SQL DESCRIBE s INTO :A END-EXEC.
+           EXEC SQL BEGIN TRANSACTION END-EXEC.
+           EXEC SQL WHENEVER SOMETHING CONTINUE END-EXEC.
+           EXEC SQL WHENEVER SQLERROR PANIC END-EXEC.
+           EXEC SQL CONNECT TO 'x' USER 'me' USING 'secret' END-EXEC.
+           EXEC SQL CONNECT TO 5 END-EXEC.
+           EXEC SQL CONNECT TO 'x' QUICKLY END-EXEC.
+           EXEC SQL PREPARE s1 :A END-EXEC.
+           EXEC SQL EXECUTE s1 :A END-EXEC.
+           EXEC SQL SET :A + 1 END-EXEC.
+           EXEC SQL OPEN a_cursor_whose_name_goes_on_and_on END-EXEC.
+           EXEC SQL OPEN 'c1' END-EXEC.
+           EXEC SQL END-EXEC.
+           EXEC SQL COMMIT

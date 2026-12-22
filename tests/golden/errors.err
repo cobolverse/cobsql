@@ -1,0 +1,39 @@
+errors.sqb:7: error: SQLDA is not supported (see docs/SQL.md)
+errors.sqb:8: error: no member missing next to the program or in a -I directory
+errors.sqb:9: error: this belongs in the PROCEDURE DIVISION
+errors.sqb:23: error: :NOWHERE is not declared in the DATA DIVISION
+errors.sqb:24: error: :B is ambiguous; write :GROUP.FIELD
+errors.sqb:25: error: :E has a type cobsql can't use (docs/SQL.md)
+errors.sqb:26: error: a FILLER in a group can't be a column
+errors.sqb:27: error: :E has a type cobsql can't use (docs/SQL.md)
+errors.sqb:27: error: :G1 has a REDEFINES in it; name its fields
+errors.sqb:28: error: a group can't have an indicator
+errors.sqb:28: error: a FILLER in a group can't be a column
+errors.sqb:29: error: indicator B must be a whole number, PIC S9(4) COMP
+errors.sqb:30: error: :T2 is in a table; MOVE it to a plain item
+errors.sqb:31: error: :FL has a type cobsql can't use (docs/SQL.md)
+errors.sqb:32: error: SELECT needs INTO :variable, or a cursor
+errors.sqb:33: error: a string must end on the line it starts on
+errors.sqb:33: error: SELECT needs INTO :variable, or a cursor
+errors.sqb:35: error: cursor NOPE is not declared above this line
+errors.sqb:37: error: cursor C1 is declared twice
+errors.sqb:38: error: SCROLL cursors are not supported
+errors.sqb:39: error: DECLARE CURSOR ... FOR what?
+errors.sqb:40: error: DECLARE what? CURSOR or TABLE
+errors.sqb:41: error: only FETCH NEXT is supported
+errors.sqb:42: error: FETCH needs INTO :variable
+errors.sqb:43: error: a host variable (:NAME) is needed here
+errors.sqb:44: error: DESCRIBE is not supported (see docs/SQL.md)
+errors.sqb:45: error: transactions start by themselves; drop this
+errors.sqb:46: error: WHENEVER NOT FOUND, SQLERROR or SQLWARNING
+errors.sqb:47: error: WHENEVER what? CONTINUE, GO TO or PERFORM
+errors.sqb:48: error: USER and USING take host variables
+errors.sqb:50: error: write CONNECT TO target USER :name USING :password
+errors.sqb:51: error: PREPARE name FROM :variable
+errors.sqb:52: error: write EXECUTE name USING :variable, ...
+errors.sqb:53: error: SET :variable = expression
+errors.sqb:54: error: name over 30 characters: A_CURSOR_WHOSE_NAME_GOES_ON_AND_ON
+errors.sqb:54: error: cursor A_CURSOR_WHOSE_NAME_GOES_ON_AND_ON is not declared above this line
+errors.sqb:55: error: a name is needed here
+errors.sqb:56: error: there is no statement here
+errors.sqb:57: error: EXEC SQL without END-EXEC

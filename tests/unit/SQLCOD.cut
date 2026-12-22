@@ -1,0 +1,126 @@
+      *> Unit tests for src/lib/SQLCOD.cbl (cutlass suite).
+      *> Each TESTCASE names the spec case it proves; make check-specs
+      *> fails if a case has no test.
+       TESTSUITE "SQLCOD: SQLSTATE to SQLCODE"
+       PROGRAM "../../src/lib/SQLCOD.cbl"
+
+       BEFORE-EACH
+           MOVE 1 TO SCOD-CODE
+
+       TESTCASE "TC-COD-001 states with a SQLCODE of their own"
+           MOVE "00000" TO SCOD-STATE
+           PERFORM MAP-STATE
+           EXPECT SCOD-CODE TO BE 0
+           MOVE "02000" TO SCOD-STATE
+           PERFORM MAP-STATE
+           EXPECT SCOD-CODE TO BE 100
+           MOVE "07001" TO SCOD-STATE
+           PERFORM MAP-STATE
+           EXPECT SCOD-CODE TO BE -313
+           MOVE "07003" TO SCOD-STATE
+           PERFORM MAP-STATE
+           EXPECT SCOD-CODE TO BE -518
+           MOVE "08003" TO SCOD-STATE
+           PERFORM MAP-STATE
+           EXPECT SCOD-CODE TO BE -900
+           MOVE "21000" TO SCOD-STATE
+           PERFORM MAP-STATE
+           EXPECT SCOD-CODE TO BE -811
+           MOVE "22001" TO SCOD-STATE
+           PERFORM MAP-STATE
+           EXPECT SCOD-CODE TO BE -404
+           MOVE "22002" TO SCOD-STATE
+           PERFORM MAP-STATE
+           EXPECT SCOD-CODE TO BE -305
+           MOVE "22003" TO SCOD-STATE
+           PERFORM MAP-STATE
+           EXPECT SCOD-CODE TO BE -406
+           MOVE "22007" TO SCOD-STATE
+           PERFORM MAP-STATE
+           EXPECT SCOD-CODE TO BE -181
+           MOVE "22008" TO SCOD-STATE
+           PERFORM MAP-STATE
+           EXPECT SCOD-CODE TO BE -181
+           MOVE "22012" TO SCOD-STATE
+           PERFORM MAP-STATE
+           EXPECT SCOD-CODE TO BE -802
+           MOVE "22P02" TO SCOD-STATE
+           PERFORM MAP-STATE
+           EXPECT SCOD-CODE TO BE -420
+           MOVE "23502" TO SCOD-STATE
+           PERFORM MAP-STATE
+           EXPECT SCOD-CODE TO BE -407
+           MOVE "23503" TO SCOD-STATE
+           PERFORM MAP-STATE
+           EXPECT SCOD-CODE TO BE -530
+           MOVE "23505" TO SCOD-STATE
+           PERFORM MAP-STATE
+           EXPECT SCOD-CODE TO BE -803
+           MOVE "23514" TO SCOD-STATE
+           PERFORM MAP-STATE
+           EXPECT SCOD-CODE TO BE -545
+           MOVE "24501" TO SCOD-STATE
+           PERFORM MAP-STATE
+           EXPECT SCOD-CODE TO BE -501
+           MOVE "24502" TO SCOD-STATE
+           PERFORM MAP-STATE
+           EXPECT SCOD-CODE TO BE -502
+           MOVE "24504" TO SCOD-STATE
+           PERFORM MAP-STATE
+           EXPECT SCOD-CODE TO BE -508
+           MOVE "26501" TO SCOD-STATE
+           PERFORM MAP-STATE
+           EXPECT SCOD-CODE TO BE -514
+           MOVE "40001" TO SCOD-STATE
+           PERFORM MAP-STATE
+           EXPECT SCOD-CODE TO BE -911
+           MOVE "40P01" TO SCOD-STATE
+           PERFORM MAP-STATE
+           EXPECT SCOD-CODE TO BE -911
+           MOVE "42501" TO SCOD-STATE
+           PERFORM MAP-STATE
+           EXPECT SCOD-CODE TO BE -551
+           MOVE "42601" TO SCOD-STATE
+           PERFORM MAP-STATE
+           EXPECT SCOD-CODE TO BE -104
+           MOVE "42703" TO SCOD-STATE
+           PERFORM MAP-STATE
+           EXPECT SCOD-CODE TO BE -206
+           MOVE "42705" TO SCOD-STATE
+           PERFORM MAP-STATE
+           EXPECT SCOD-CODE TO BE -1013
+           MOVE "42806" TO SCOD-STATE
+           PERFORM MAP-STATE
+           EXPECT SCOD-CODE TO BE -303
+           MOVE "42883" TO SCOD-STATE
+           PERFORM MAP-STATE
+           EXPECT SCOD-CODE TO BE -440
+           MOVE "42P01" TO SCOD-STATE
+           PERFORM MAP-STATE
+           EXPECT SCOD-CODE TO BE -204
+           MOVE "42P07" TO SCOD-STATE
+           PERFORM MAP-STATE
+           EXPECT SCOD-CODE TO BE -601
+           MOVE "55P03" TO SCOD-STATE
+           PERFORM MAP-STATE
+           EXPECT SCOD-CODE TO BE -913
+           MOVE "57014" TO SCOD-STATE
+           PERFORM MAP-STATE
+           EXPECT SCOD-CODE TO BE -952
+
+       TESTCASE "TC-COD-002 the others go by their class"
+           MOVE "01004" TO SCOD-STATE
+           PERFORM MAP-STATE
+           EXPECT SCOD-CODE TO BE 0
+           MOVE "08006" TO SCOD-STATE
+           PERFORM MAP-STATE
+           EXPECT SCOD-CODE TO BE -30081
+           MOVE "28P01" TO SCOD-STATE
+           PERFORM MAP-STATE
+           EXPECT SCOD-CODE TO BE -30082
+           MOVE "XX000" TO SCOD-STATE
+           PERFORM MAP-STATE
+           EXPECT SCOD-CODE TO BE -901
+           MOVE "99999" TO SCOD-STATE
+           PERFORM MAP-STATE
+           EXPECT SCOD-CODE TO BE -901

@@ -166,6 +166,7 @@
        01  WS-EXEC                     PIC X VALUE "N".
            88  IN-EXEC                     VALUE "Y".
        01  WS-EXEC-LINE                PIC S9(9) COMP-5.
+       01  WS-LAST-LINE                PIC S9(9) COMP-5.
        01  WS-TOKENS.
            05  TK-COUNT                PIC S9(9) COMP-5.
            05  TK                      OCCURS MAX-TOKENS TIMES.
@@ -590,6 +591,8 @@
 
        ADD-PERIOD.
            IF NOT SCAN-ONLY AND OL-COUNT > 0
+                   AND OL-TEXT(OL-COUNT)(7:1) NOT = "*"
+                   AND OL-TEXT(OL-COUNT)(1:2) NOT = "*>"
                PERFORM VARYING WS-I FROM 256 BY -1
                        UNTIL WS-I = 1
                            OR OL-TEXT(OL-COUNT)(WS-I:1) NOT = SPACE
@@ -926,7 +929,11 @@
                PERFORM COMMENT-SEGMENT
                MOVE STOK-POS TO WS-SEGMENT
                MOVE "N" TO WS-EXEC
+      *        Errors, and the lines generated, are the first line's.
+               MOVE WS-LINE-NO TO WS-LAST-LINE
+               MOVE WS-EXEC-LINE TO WS-LINE-NO
                PERFORM TRANSLATE-SQL
+               MOVE WS-LAST-LINE TO WS-LINE-NO
            ELSE
                IF TK-COUNT >= MAX-TOKENS - 1
                        OR TX-USED + STOK-SIZE > LENGTH OF TX-TEXT
@@ -954,20 +961,25 @@
                MOVE WS-WORD TO TK-WORD(TK-COUNT)
            END-IF.
 
-      * The SQL stays in the program as a comment.
+      * The SQL stays in the program as a comment, up to END-EXEC or
+      * the end of the line.
        COMMENT-SEGMENT.
            MOVE SPACES TO WS-OUT
+           MOVE STOK-LINE TO WS-LINE
+           IF STOK-POS <= STOK-LEN
+               MOVE SPACES TO WS-LINE(STOK-POS:)
+           END-IF
            EVALUATE TRUE
                WHEN FREE-FORMAT
                    MOVE "*> " TO WS-OUT
                    IF STOK-LEN >= WS-SEGMENT
-                       MOVE STOK-LINE(WS-SEGMENT:) TO WS-OUT(4:)
+                       MOVE WS-LINE(WS-SEGMENT:) TO WS-OUT(4:)
                    END-IF
                WHEN WS-SEGMENT < 8
-                   MOVE STOK-LINE TO WS-OUT
+                   MOVE WS-LINE TO WS-OUT
                    MOVE "*" TO WS-OUT(7:1)
                WHEN OTHER
-                   MOVE STOK-LINE(WS-SEGMENT:) TO WS-OUT(WS-SEGMENT:)
+                   MOVE WS-LINE(WS-SEGMENT:) TO WS-OUT(WS-SEGMENT:)
                    MOVE "*" TO WS-OUT(7:1)
            END-EVALUATE
            PERFORM ADD-LINE.
@@ -2198,7 +2210,7 @@
                        TO WS-OUT(8:)
                WHEN 39
                    MOVE "01  CSQL-N38 PIC SV9(38)" TO WS-OUT(8:)
-                   MOVE "SIGN LEADING SEPARATE." TO WS-OUT(32:)
+                   MOVE "SIGN LEADING SEPARATE." TO WS-OUT(33:)
                WHEN OTHER
                    STRING "01  CSQL-N" FUNCTION TRIM(WS-ED) " PIC S9("
                        FUNCTION TRIM(WS-ED-2) ")V9("
