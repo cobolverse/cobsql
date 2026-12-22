@@ -1,0 +1,79 @@
+      * SPDX-License-Identifier: MIT
+      * Money between accounts: all of a transfer happens, or none.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. TRANSFER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+           EXEC SQL INCLUDE SQLCA END-EXEC.
+       01  PAYER                   PIC X(8).
+       01  PAYEE                   PIC X(8).
+       01  AMOUNT                  PIC S9(7)V99 COMP-3.
+       01  BALANCE                 PIC S9(7)V99 COMP-3.
+       01  SHOWN                   PIC ZZ,ZZ9.99.
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           EXEC SQL DROP TABLE IF EXISTS account END-EXEC.
+           EXEC SQL
+               CREATE TABLE account (
+                   owner    VARCHAR(8) PRIMARY KEY,
+                   balance  DECIMAL(9,2) NOT NULL CHECK (balance >= 0))
+           END-EXEC.
+           EXEC SQL
+               INSERT INTO account VALUES ('ADA', 100.00), ('GRACE', 20)
+           END-EXEC.
+           EXEC SQL COMMIT END-EXEC.
+
+           MOVE "ADA" TO PAYER.
+           MOVE "GRACE" TO PAYEE.
+           MOVE 60.25 TO AMOUNT.
+           PERFORM TRANSFER-MONEY.
+      *    The second time there is not enough left, and the third
+      *    account is not there.
+           PERFORM TRANSFER-MONEY.
+           MOVE "NOBODY" TO PAYEE.
+           MOVE 1 TO AMOUNT.
+           PERFORM TRANSFER-MONEY.
+
+           MOVE "ADA" TO PAYER.
+           PERFORM SHOW-BALANCE.
+           MOVE "GRACE" TO PAYER.
+           PERFORM SHOW-BALANCE.
+           STOP RUN.
+
+      * The payee first, so that a payer without the money shows what
+      * ROLLBACK is for.
+       TRANSFER-MONEY.
+           EXEC SQL
+               UPDATE account SET balance = balance + :AMOUNT
+                WHERE owner = :PAYEE
+           END-EXEC.
+           IF SQLCODE = 0
+               EXEC SQL
+                   UPDATE account SET balance = balance - :AMOUNT
+                    WHERE owner = :PAYER
+               END-EXEC
+           END-IF.
+           MOVE AMOUNT TO SHOWN.
+           DISPLAY SHOWN " to " PAYEE WITH NO ADVANCING.
+           EVALUATE SQLCODE
+               WHEN 0
+                   EXEC SQL COMMIT END-EXEC
+                   DISPLAY " done"
+               WHEN 100
+                   EXEC SQL ROLLBACK END-EXEC
+                   DISPLAY " refused: no such account"
+               WHEN -545
+                   EXEC SQL ROLLBACK END-EXEC
+                   DISPLAY " refused: not enough money"
+               WHEN OTHER
+                   DISPLAY " failed: " SQLCODE " " SQLERRMC
+                   STOP RUN RETURNING 1
+           END-EVALUATE.
+
+       SHOW-BALANCE.
+           EXEC SQL
+               SELECT balance INTO :BALANCE
+                 FROM account WHERE owner = :PAYER
+           END-EXEC.
+           MOVE BALANCE TO SHOWN.
+           DISPLAY PAYER SHOWN.

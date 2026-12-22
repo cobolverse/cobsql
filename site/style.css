@@ -1,0 +1,69 @@
+/* SPDX-License-Identifier: MIT
+   A line printer's page: green bars, one row to a line. */
+:root {
+  --page: #e9ebe4; --paper: #fbfbf5; --bar: #dcecdc; --ink: #1d2a24;
+  --soft: #55645b; --rule: #a9bdae; --sql: #0b4f8a; --note: #6b7a70;
+  --text: #7a3e00; --lit: #ffe27a; --bad: #a3131a; --button: #1f5a3c; --on-button: #fff;
+  --row: 1.25rem; --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #121814; --paper: #18201b; --bar: #1f2c24; --ink: #dfe8e1;
+    --soft: #a3b3a8; --rule: #3c4f43; --sql: #8cc4ff; --note: #8a9b90;
+    --text: #f0b673; --lit: #5c4d10; --bad: #ff9a94; --button: #8fd3a8; --on-button: #0d1a12;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 100rem; padding: 0 1.25rem 4rem; background: var(--page); color: var(--ink);
+  font: 1rem/1.5 "Public Sans", system-ui, "Segoe UI", sans-serif; }
+a { color: var(--sql); }
+code, pre, textarea, input { font-family: var(--mono); font-size: .8125rem; }
+header { padding: 2.25rem 0 1.25rem; display: grid; gap: .25rem 2rem; }
+h1 { margin: 0; font: 700 2.75rem/1 var(--mono); letter-spacing: -.04em; }
+h2 { margin: 0; font-size: 1rem; }
+.lede { margin: .5rem 0; max-width: 44rem; font-size: 1.125rem; }
+.lede code, p code { font-size: .9em; }
+nav { display: flex; gap: 1.25rem; flex-wrap: wrap; }
+.tools, .run-head { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; margin: .5rem 0; }
+#state, #edited { color: var(--soft); }
+button, select, #sql { font: inherit; padding: .4rem .8rem; border: 1px solid var(--rule); border-radius: 3px;
+  background: var(--paper); color: var(--ink); min-height: 2.5rem; }
+#run, #query button { background: var(--button); color: var(--on-button); border-color: var(--button); font-weight: 600; cursor: pointer; }
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 3px solid var(--sql); outline-offset: 2px; }
+
+.listings { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+.listing { min-width: 0; }
+.listing h2 { margin-bottom: .4rem; }
+.paper { display: flex; height: min(34rem, 65vh); overflow: auto; background: var(--paper);
+  border: 1px solid var(--rule); border-radius: 3px; }
+.paper pre, .paper textarea { margin: 0; line-height: var(--row); font-size: .8125rem; tab-size: 8; }
+.numbers { position: sticky; left: 0; z-index: 2; padding: 0 .6rem; text-align: right; color: var(--note);
+  background: var(--paper); border-right: 1px solid var(--rule); user-select: none; height: max-content; min-height: 100%; }
+.sheet { position: relative; flex: 1 0 auto; min-width: 74ch; height: max-content; min-height: 100%;
+  background: repeating-linear-gradient(var(--bar) 0 calc(var(--row) * 3), transparent 0 calc(var(--row) * 6)); }
+.sheet pre { padding: 0 .75rem; white-space: pre; }
+.sheet textarea { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0 .75rem; border: 0; resize: none;
+  overflow: hidden; background: none; color: transparent; caret-color: var(--ink); white-space: pre; }
+.line { display: block; min-height: var(--row); margin: 0 -.75rem; padding: 0 .75rem; }
+.line.lit { background: var(--lit); }
+.line.wrong { box-shadow: inset 4px 0 var(--bad); }
+.c { color: var(--note); } .s { color: var(--text); } .q { color: var(--sql); font-weight: 600; }
+#errors { margin: .5rem 0 0; padding: 0; list-style: none; color: var(--bad); }
+
+.run, .ask, .yours { margin-top: 2.25rem; }
+.outputs { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+figure { margin: 0; min-width: 0; }
+figcaption { color: var(--soft); margin-bottom: .3rem; }
+.print { margin: 0; padding: 0 .75rem; line-height: var(--row); overflow-x: auto; min-height: calc(var(--row) * 3);
+  border: 1px solid var(--rule); border-radius: 3px;
+  background: repeating-linear-gradient(var(--bar) 0 var(--row), var(--paper) 0 calc(var(--row) * 2)); }
+#verdict { min-height: 1.5rem; font-weight: 600; }
+#verdict.bad, .problem { color: var(--bad); }
+#query { display: flex; gap: .5rem; margin: .5rem 0; }
+#sql { flex: 1; min-width: 0; font-family: var(--mono); }
+#rows { overflow-x: auto; }
+table { border-collapse: collapse; background: var(--paper); font: .8125rem/1.5 var(--mono); }
+th, td { border: 1px solid var(--rule); padding: .2rem .7rem; text-align: left; }
+th { background: var(--bar); }
+@media (max-width: 60rem) { .listings, .outputs { grid-template-columns: minmax(0, 1fr); } .paper { height: 24rem; } }
