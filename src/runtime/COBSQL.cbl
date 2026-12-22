@@ -161,7 +161,7 @@
                        PERFORM REPORT-ERROR
                        MOVE 0 TO WS-LEN
                    END-IF
-      *        PIC X is padded with spaces that aren't part of the value.
+      *        The spaces that pad a PIC X aren't part of the value.
                WHEN OTHER
                    PERFORM VARYING WS-LEN FROM CSQL-VAR-SIZE BY -1
                            UNTIL WS-LEN = 0
@@ -482,8 +482,8 @@
            END-IF
            IF WS-P > 50 OR CDRV-SQL-LEN > 16000
                MOVE "54000" TO CDRV-STATE
-               MOVE "more than 50 prepared statements, or one over 16 KB
-      -            "" TO CDRV-MESSAGE
+               MOVE "over 50 prepared statements, or one over 16 KB"
+                   TO CDRV-MESSAGE
                PERFORM REPORT-ERROR
            ELSE
                MOVE WS-NAME TO PR-NAME(WS-P)

@@ -9,7 +9,7 @@ set -uo pipefail
 cd "$(dirname "$0")/.." || exit 2
 check_only=${1:-}
 
-APT_PACKAGES=(gnucobol3 python3 python3-yaml python3-jsonschema make git shellcheck)
+APT_PACKAGES=(gnucobol3 python3 python3-yaml python3-jsonschema make git shellcheck libsqlite3-dev libpq-dev)
 missing=()
 
 need() { # command package

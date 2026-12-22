@@ -10,7 +10,7 @@ python3 tools/cobol_lint.py || status=1
 python3 tools/project.py || status=1
 python3 tools/check_workflows.py || status=1
 if command -v shellcheck >/dev/null; then
-  if shellcheck -x scripts/*.sh; then
+  if shellcheck -x scripts/*.sh site/build.sh bin/cobsql; then
     echo "shellcheck: ok"
   else
     status=1

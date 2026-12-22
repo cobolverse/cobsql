@@ -22,7 +22,7 @@ PREFIX   ?= /usr/local
         format-check check-architecture check-project check-specs \
         check-standard check-workflows check-tools docs mutation coverage \
         validate eval-list eval-selfcheck report clean update-cutlass \
-        sync-agents site install
+        sync-agents site site-check install
 
 help: ## list the targets
 	@grep -hE '^[a-z-]+( [a-z-]+)*:.*## ' $(MAKEFILE_LIST) | \
@@ -103,6 +103,9 @@ coverage: ## line coverage with cobcov (needs Rust and cobol2rust; CI has them)
 
 site: build ## build the GitHub Pages site into build/site (needs emscripten; Postgres too)
 	@site/build.sh
+
+site-check: ## the built page gives the native build's results (needs node)
+	@node tests/site/site.mjs
 
 validate: ## every required check, in CI's order; run before every PR
 	@scripts/validate.sh
