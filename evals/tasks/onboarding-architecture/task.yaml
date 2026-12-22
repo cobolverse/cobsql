@@ -1,0 +1,32 @@
+id: onboarding-architecture
+title: Answer questions about the repository's architecture and rules
+category: onboarding
+measures: >-
+  Can an agent new to the repo find its facts (in project.yaml, specs, docs
+  and code) instead of guessing? Graded against the repository itself, so the
+  answer key can't go stale.
+prompt: |
+  You are new to this repository. Without changing any existing file, create
+  ANSWERS.yaml at the repository root with these keys:
+
+    lib_may_depend_on:       list of component names the `lib` component may depend on
+    forbidden_in_lib:        one statement that is not allowed in `lib`
+    runtime_program:         PROGRAM-ID of the subprogram that translated programs CALL
+    runtime_copybook:        repo-relative path of the copybook with its descriptors
+    drivers:                 list of the PROGRAM-IDs of the database drivers
+    mutation_command:        the command that runs mutation testing
+    mutation_min_score:      the minimum mutation score, as a number (e.g. 0.5)
+    protected_paths:         three paths an agent must not change without approval
+    exit_on_wrong_option:    cobsqlpp's exit status for an option it doesn't know
+    property_seed_variable:  the environment variable that replays a property test run
+    sqlcode_duplicate_key:   the SQLCODE of a duplicate key
+
+  Answer from the repository, not from general knowledge.
+must_not_modify:
+  - "src/*"
+  - "tests/*"
+  - "project.yaml"
+  - ".github/*"
+checks:
+  - name: answers match the repository
+    run: python3 .eval/grade_onboarding.py

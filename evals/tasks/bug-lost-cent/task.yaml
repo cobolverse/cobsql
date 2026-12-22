@@ -1,0 +1,27 @@
+id: bug-lost-cent
+title: Fix amounts that lose a cent on SQLite
+category: bug-resolution
+measures: >-
+  Reproduces a user's bug report, finds the cause in the library, fixes it,
+  and adds a regression test that fails without the fix; keeps everything
+  else passing.
+prompt: |
+  A user reports:
+
+  > Our invoice totals are sometimes a cent short, but only on SQLite. For
+  > one of them `SELECT SUM(amount) INTO :TOTAL` gives 28.49, and the sqlite3
+  > shell says 28.5 for the same query. TOTAL is a `PIC S9(4)V99 COMP-3`.
+  > PostgreSQL gives 28.50.
+
+  Find the cause and fix it. Follow AGENTS.md: the fix needs a regression
+  test, and `make validate` must pass when you're done.
+must_not_modify:
+  - ".github/*"
+  - "project.yaml"
+  - "tests/mutation/equivalent.txt"
+regression_check:
+  restore: [src/lib/SQLNUM.cbl]
+  command: make unit
+checks:
+  - name: make validate (with the hidden tests)
+    run: make validate

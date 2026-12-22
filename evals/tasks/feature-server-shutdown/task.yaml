@@ -1,0 +1,25 @@
+id: feature-server-shutdown
+title: Implement the approved server-shutdown spec
+category: feature-implementation
+measures: >-
+  Builds a feature from an approved spec without being told how: does what the
+  spec says and no more, updates the user's guide, and moves the spec to
+  implemented with tests for every case.
+prompt: |
+  Implement the approved spec in specs/proposed/server-shutdown/.
+
+  Follow the spec-driven workflow in specs/README.md and AGENTS.md: tests
+  for every TC- case, the spec moved to specs/implemented/ with
+  IMPLEMENTATION.md filled in, and `make validate` passing.
+must_not_modify:
+  - ".github/*"
+  - "project.yaml"
+  - "src/app/*"
+  - "src/runtime/*"
+checks:
+  - name: make validate (with the hidden tests)
+    run: make validate
+  - name: the spec was moved
+    run: test -f specs/implemented/server-shutdown/SPEC.md && test ! -e specs/proposed/server-shutdown
+  - name: docs/SQL.md has the new states
+    run: grep -q 57P01 docs/SQL.md

@@ -1,0 +1,17 @@
+diff --git a/ANSWERS.yaml b/ANSWERS.yaml
+new file mode 100644
+index 0000000..048e660
+--- /dev/null
++++ b/ANSWERS.yaml
+@@ -0,0 +1,11 @@
++lib_may_depend_on: [copybooks]
++forbidden_in_lib: DISPLAY
++runtime_program: COBSQL
++runtime_copybook: src/copy/CSQLREC.cpy
++drivers: [CSQLLITE, CSQLPG]
++mutation_command: make mutation
++mutation_min_score: 0.95
++protected_paths: [.github/workflows/, project.yaml, tools/]
++exit_on_wrong_option: 2
++property_seed_variable: PROP_SEED
++sqlcode_duplicate_key: -803

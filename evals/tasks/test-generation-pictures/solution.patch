@@ -1,0 +1,76 @@
+diff --git a/tests/unit/SQLPIC.cut b/tests/unit/SQLPIC.cut
+index 2c6636a..1dc9b20 100644
+--- a/tests/unit/SQLPIC.cut
++++ b/tests/unit/SQLPIC.cut
+@@ -52,6 +52,71 @@
+            EXPECT SPIC-SCALE TO BE 0
+            EXPECT SPIC-SIGNED TO BE "N"
+ 
++       TESTCASE "TC-PIC-002 numbers"
++           MOVE "9" TO SPIC-PICTURE
++           PERFORM READ-PICTURE
++           EXPECT SPIC-OK TO BE TRUE
++           EXPECT SPIC-CATEGORY TO BE "N"
++           EXPECT SPIC-SIZE TO BE 1
++           EXPECT SPIC-SCALE TO BE 0
++           EXPECT SPIC-SIGNED TO BE "N"
++           MOVE "S9(4)" TO SPIC-PICTURE
++           PERFORM READ-PICTURE
++           EXPECT SPIC-OK TO BE TRUE
++           EXPECT SPIC-CATEGORY TO BE "N"
++           EXPECT SPIC-SIZE TO BE 4
++           EXPECT SPIC-SCALE TO BE 0
++           EXPECT SPIC-SIGNED TO BE "Y"
++           MOVE "9(5)V99" TO SPIC-PICTURE
++           PERFORM READ-PICTURE
++           EXPECT SPIC-OK TO BE TRUE
++           EXPECT SPIC-CATEGORY TO BE "N"
++           EXPECT SPIC-SIZE TO BE 7
++           EXPECT SPIC-SCALE TO BE 2
++           EXPECT SPIC-SIGNED TO BE "N"
++           MOVE "S9(7)V9(2)" TO SPIC-PICTURE
++           PERFORM READ-PICTURE
++           EXPECT SPIC-OK TO BE TRUE
++           EXPECT SPIC-CATEGORY TO BE "N"
++           EXPECT SPIC-SIZE TO BE 9
++           EXPECT SPIC-SCALE TO BE 2
++           EXPECT SPIC-SIGNED TO BE "Y"
++           MOVE "SV9(4)" TO SPIC-PICTURE
++           PERFORM READ-PICTURE
++           EXPECT SPIC-OK TO BE TRUE
++           EXPECT SPIC-CATEGORY TO BE "N"
++           EXPECT SPIC-SIZE TO BE 4
++           EXPECT SPIC-SCALE TO BE 4
++           EXPECT SPIC-SIGNED TO BE "Y"
++           MOVE "V99" TO SPIC-PICTURE
++           PERFORM READ-PICTURE
++           EXPECT SPIC-OK TO BE TRUE
++           EXPECT SPIC-CATEGORY TO BE "N"
++           EXPECT SPIC-SIZE TO BE 2
++           EXPECT SPIC-SCALE TO BE 2
++           EXPECT SPIC-SIGNED TO BE "N"
++           MOVE "9(38)" TO SPIC-PICTURE
++           PERFORM READ-PICTURE
++           EXPECT SPIC-OK TO BE TRUE
++           EXPECT SPIC-CATEGORY TO BE "N"
++           EXPECT SPIC-SIZE TO BE 38
++           EXPECT SPIC-SCALE TO BE 0
++           EXPECT SPIC-SIGNED TO BE "N"
++           MOVE "9V" TO SPIC-PICTURE
++           PERFORM READ-PICTURE
++           EXPECT SPIC-OK TO BE TRUE
++           EXPECT SPIC-CATEGORY TO BE "N"
++           EXPECT SPIC-SIZE TO BE 1
++           EXPECT SPIC-SCALE TO BE 0
++           EXPECT SPIC-SIGNED TO BE "N"
++           MOVE "9(009)" TO SPIC-PICTURE
++           PERFORM READ-PICTURE
++           EXPECT SPIC-OK TO BE TRUE
++           EXPECT SPIC-CATEGORY TO BE "N"
++           EXPECT SPIC-SIZE TO BE 9
++           EXPECT SPIC-SCALE TO BE 0
++           EXPECT SPIC-SIGNED TO BE "N"
++
+        TESTCASE "TC-PIC-003 pictures that are no host variable"
+            MOVE "Z(4)9" TO SPIC-PICTURE
+            PERFORM READ-PICTURE

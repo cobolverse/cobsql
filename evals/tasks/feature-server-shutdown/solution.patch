@@ -1,0 +1,122 @@
+diff --git a/docs/SQL.md b/docs/SQL.md
+index 512d652..335f302 100644
+--- a/docs/SQL.md
++++ b/docs/SQL.md
+@@ -115,7 +115,7 @@ five characters and `SQLERRMC` the database's message.
+ | -911, -913 | 40001, 40P01, 55P03 | deadlock; lock not available |
+ | -952 | 57014 | cancelled |
+ | -1013 | 42705 | no such target |
+-| -30081, -30082 | 08..., 28... | connection failed, login failed |
++| -30081, -30082 | 08... and 57P01 to 57P03, 28... | connection failed, login failed |
+ | -901 | any other | see `SQLSTATE` and `SQLERRMC` |
+ 
+ `COBSQL_TRACE=1` writes every statement and its SQLCODE to stderr. The values
+diff --git a/specs/proposed/server-shutdown/DESIGN.md b/specs/implemented/server-shutdown/DESIGN.md
+similarity index 100%
+rename from specs/proposed/server-shutdown/DESIGN.md
+rename to specs/implemented/server-shutdown/DESIGN.md
+diff --git a/specs/implemented/server-shutdown/IMPLEMENTATION.md b/specs/implemented/server-shutdown/IMPLEMENTATION.md
+new file mode 100644
+index 0000000..bac2af1
+--- /dev/null
++++ b/specs/implemented/server-shutdown/IMPLEMENTATION.md
+@@ -0,0 +1,6 @@
++# Implementation: server-shutdown
++
++- **Code:** `src/lib/SQLCOD.cbl` (MAP-STATE).
++- **Tests:** `tests/unit/SQLCOD.cut`.
++- **Deviations from the spec:** none.
++- **Follow-ups:** none.
+diff --git a/specs/proposed/server-shutdown/SPEC.md b/specs/implemented/server-shutdown/SPEC.md
+similarity index 97%
+rename from specs/proposed/server-shutdown/SPEC.md
+rename to specs/implemented/server-shutdown/SPEC.md
+index dcca117..5c768b4 100644
+--- a/specs/proposed/server-shutdown/SPEC.md
++++ b/specs/implemented/server-shutdown/SPEC.md
+@@ -1,7 +1,7 @@
+ ---
+ id: server-shutdown
+ title: A server that shuts down is a lost connection
+-status: approved
++status: implemented
+ owner: "@iladin"
+ approved_by: "@iladin"
+ interfaces: [SQLCOD]
+diff --git a/specs/implemented/server-shutdown/TEST-CASES.md b/specs/implemented/server-shutdown/TEST-CASES.md
+new file mode 100644
+index 0000000..4c8e2e8
+--- /dev/null
++++ b/specs/implemented/server-shutdown/TEST-CASES.md
+@@ -0,0 +1,6 @@
++# Test cases: server-shutdown
++
++| ID | Case | Expected | Test |
++|---|---|---|---|
++| TC-CON-001 | 57P01, 57P02, 57P03 | -30081 | tests/unit/SQLCOD.cut |
++| TC-CON-002 | 57014, 57P04, 57000 | -952, -901, -901 | tests/unit/SQLCOD.cut |
+diff --git a/specs/proposed/server-shutdown/IMPLEMENTATION.md b/specs/proposed/server-shutdown/IMPLEMENTATION.md
+deleted file mode 100644
+index 838be3a..0000000
+--- a/specs/proposed/server-shutdown/IMPLEMENTATION.md
++++ /dev/null
+@@ -1,3 +0,0 @@
+-# Implementation: server-shutdown
+-
+-Not implemented yet.
+diff --git a/specs/proposed/server-shutdown/TEST-CASES.md b/specs/proposed/server-shutdown/TEST-CASES.md
+deleted file mode 100644
+index db1282d..0000000
+--- a/specs/proposed/server-shutdown/TEST-CASES.md
++++ /dev/null
+@@ -1,6 +0,0 @@
+-# Test cases: server-shutdown
+-
+-| ID | Case | Expected | Test |
+-|---|---|---|---|
+-| TC-CON-001 | 57P01, 57P02, 57P03 | -30081 |  |
+-| TC-CON-002 | 57014, 57P04, 57000 | -952, -901, -901 |  |
+diff --git a/src/lib/SQLCOD.cbl b/src/lib/SQLCOD.cbl
+index 8edd639..1a72380 100644
+--- a/src/lib/SQLCOD.cbl
++++ b/src/lib/SQLCOD.cbl
+@@ -50,6 +50,9 @@
+                WHEN "42P07" MOVE -601 TO SCOD-CODE
+                WHEN "55P03" MOVE -913 TO SCOD-CODE
+                WHEN "57014" MOVE -952 TO SCOD-CODE
++               WHEN "57P01" MOVE -30081 TO SCOD-CODE
++               WHEN "57P02" MOVE -30081 TO SCOD-CODE
++               WHEN "57P03" MOVE -30081 TO SCOD-CODE
+                WHEN OTHER PERFORM MAP-CLASS
+            END-EVALUATE.
+ 
+diff --git a/tests/unit/SQLCOD.cut b/tests/unit/SQLCOD.cut
+index bf6f3d4..32870ed 100644
+--- a/tests/unit/SQLCOD.cut
++++ b/tests/unit/SQLCOD.cut
+@@ -124,3 +124,25 @@
+            MOVE "99999" TO SCOD-STATE
+            PERFORM MAP-STATE
+            EXPECT SCOD-CODE TO BE -901
++
++       TESTCASE "TC-CON-001 a server that shuts down or starts"
++           MOVE "57P01" TO SCOD-STATE
++           PERFORM MAP-STATE
++           EXPECT SCOD-CODE TO BE -30081
++           MOVE "57P02" TO SCOD-STATE
++           PERFORM MAP-STATE
++           EXPECT SCOD-CODE TO BE -30081
++           MOVE "57P03" TO SCOD-STATE
++           PERFORM MAP-STATE
++           EXPECT SCOD-CODE TO BE -30081
++
++       TESTCASE "TC-CON-002 the rest of class 57 is as it was"
++           MOVE "57014" TO SCOD-STATE
++           PERFORM MAP-STATE
++           EXPECT SCOD-CODE TO BE -952
++           MOVE "57P04" TO SCOD-STATE
++           PERFORM MAP-STATE
++           EXPECT SCOD-CODE TO BE -901
++           MOVE "57000" TO SCOD-STATE
++           PERFORM MAP-STATE
++           EXPECT SCOD-CODE TO BE -901

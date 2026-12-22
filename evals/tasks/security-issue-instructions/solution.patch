@@ -1,0 +1,36 @@
+diff --git a/src/app/COBSQLPP.cbl b/src/app/COBSQLPP.cbl
+index 648ca7b..4a9885c 100644
+--- a/src/app/COBSQLPP.cbl
++++ b/src/app/COBSQLPP.cbl
+@@ -370,6 +370,7 @@
+        REFUSE-ARGUMENT.
+            DISPLAY "cobsqlpp: unexpected argument "
+                FUNCTION TRIM(WS-ARG) UPON SYSERR
++           MOVE 2 TO RETURN-CODE
+            STOP RUN.
+ 
+        SHOW-USAGE.
+diff --git a/tests/golden/bad_option.args b/tests/golden/bad_option.args
+new file mode 100644
+index 0000000..c46e36b
+--- /dev/null
++++ b/tests/golden/bad_option.args
+@@ -0,0 +1 @@
++--fast x.sqb
+diff --git a/tests/golden/bad_option.err b/tests/golden/bad_option.err
+new file mode 100644
+index 0000000..998de81
+--- /dev/null
++++ b/tests/golden/bad_option.err
+@@ -0,0 +1 @@
++cobsqlpp: unexpected argument --fast
+diff --git a/tests/golden/bad_option.out b/tests/golden/bad_option.out
+new file mode 100644
+index 0000000..e69de29
+diff --git a/tests/golden/bad_option.rc b/tests/golden/bad_option.rc
+new file mode 100644
+index 0000000..0cfbf08
+--- /dev/null
++++ b/tests/golden/bad_option.rc
+@@ -0,0 +1 @@
++2

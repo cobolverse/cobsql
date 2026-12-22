@@ -1,0 +1,25 @@
+      *> Hidden test of the feature-server-shutdown eval.
+       TESTSUITE "SQLCOD: hidden cases"
+       PROGRAM "../../src/lib/SQLCOD.cbl"
+
+       TESTCASE "TC-CON-001 a server that shuts down or starts"
+           MOVE "57P01" TO SCOD-STATE
+           PERFORM MAP-STATE
+           EXPECT SCOD-CODE TO BE -30081
+           MOVE "57P02" TO SCOD-STATE
+           PERFORM MAP-STATE
+           EXPECT SCOD-CODE TO BE -30081
+           MOVE "57P03" TO SCOD-STATE
+           PERFORM MAP-STATE
+           EXPECT SCOD-CODE TO BE -30081
+
+       TESTCASE "TC-CON-002 the rest of class 57 is as it was"
+           MOVE "57014" TO SCOD-STATE
+           PERFORM MAP-STATE
+           EXPECT SCOD-CODE TO BE -952
+           MOVE "57P04" TO SCOD-STATE
+           PERFORM MAP-STATE
+           EXPECT SCOD-CODE TO BE -901
+           MOVE "57000" TO SCOD-STATE
+           PERFORM MAP-STATE
+           EXPECT SCOD-CODE TO BE -901
