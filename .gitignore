@@ -1,0 +1,12 @@
+build/
+.cobcov/
+__pycache__/
+*.pyc
+.env
+.env.*
+*.pem
+*.key
+.eval-result.json
+/src/**/.cutlass-*
+/tests/**/.cutlass-*
+deps/

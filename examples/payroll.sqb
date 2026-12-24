@@ -1,0 +1,87 @@
+      * SPDX-License-Identifier: MIT
+      * A small payroll: a table, a cursor, and a raise.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PAYROLL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+           EXEC SQL INCLUDE SQLCA END-EXEC.
+       01  EMPLOYEE.
+           05  EMP-ID              PIC 9(4).
+           05  EMP-NAME            PIC X(20).
+           05  EMP-SALARY          PIC S9(7)V99 COMP-3.
+       01  DEPT                    PIC X(8).
+       01  DEPT-NULL               PIC S9(4) COMP-5.
+       01  RAISE-RATE              PIC V999 VALUE .035.
+       01  TOTAL                   PIC S9(9)V99 COMP-3.
+       01  SHOWN                   PIC ZZZ,ZZ9.99.
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           EXEC SQL WHENEVER SQLERROR PERFORM SHOW-ERROR END-EXEC.
+           EXEC SQL CONNECT END-EXEC.
+           EXEC SQL DROP TABLE IF EXISTS employee END-EXEC.
+           EXEC SQL
+               CREATE TABLE employee (
+                   id      INTEGER PRIMARY KEY,
+                   name    VARCHAR(20) NOT NULL,
+                   salary  DECIMAL(9,2) NOT NULL,
+                   dept    CHAR(8))
+           END-EXEC.
+           EXEC SQL
+               INSERT INTO employee VALUES
+                   (1, 'Grace', 98000.50, 'NAVY'),
+                   (2, 'Jean',  61250.00, 'CODASYL'),
+                   (3, 'Betty', 73400.10, NULL)
+           END-EXEC.
+
+           MOVE 4 TO EMP-ID.
+           MOVE "Mary" TO EMP-NAME.
+           MOVE 55555.55 TO EMP-SALARY.
+           MOVE -1 TO DEPT-NULL.
+           EXEC SQL
+               INSERT INTO employee (id, name, salary, dept)
+               VALUES (:EMPLOYEE, :DEPT:DEPT-NULL)
+           END-EXEC.
+
+           EXEC SQL
+               UPDATE employee
+                  SET salary = ROUND(salary * (1 + :RAISE-RATE), 2)
+                WHERE salary < 70000
+           END-EXEC.
+           DISPLAY "raises: " SQLERRD(3).
+
+           EXEC SQL
+               DECLARE staff CURSOR FOR
+               SELECT id, name, salary, dept
+                 FROM employee
+                ORDER BY id
+           END-EXEC.
+           EXEC SQL OPEN staff END-EXEC.
+           PERFORM FETCH-ONE
+           PERFORM UNTIL SQLCODE NOT = 0
+               MOVE EMP-SALARY TO SHOWN
+               IF DEPT-NULL < 0
+                   MOVE "(none)" TO DEPT
+               END-IF
+               DISPLAY EMP-ID " " EMP-NAME SHOWN " " DEPT
+               PERFORM FETCH-ONE
+           END-PERFORM.
+           EXEC SQL CLOSE staff END-EXEC.
+
+           EXEC SQL
+               SELECT SUM(salary) INTO :TOTAL FROM employee
+           END-EXEC.
+           MOVE TOTAL TO SHOWN.
+           DISPLAY "total " SHOWN.
+
+           EXEC SQL COMMIT END-EXEC.
+           EXEC SQL DISCONNECT END-EXEC.
+           STOP RUN.
+
+       FETCH-ONE.
+           EXEC SQL
+               FETCH staff INTO :EMPLOYEE, :DEPT:DEPT-NULL
+           END-EXEC.
+
+       SHOW-ERROR.
+           DISPLAY "SQLCODE " SQLCODE " " SQLERRMC(1:SQLERRML).
+           STOP RUN RETURNING 1.

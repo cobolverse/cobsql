@@ -1,0 +1,20 @@
+# Mutants that cannot change behaviour, so no test can kill them.
+# tools/mutate.py doesn't count these. Format: the key that
+# `tools/mutate.py --list` prints (file:PARAGRAPH:operator:new text), then
+# " # " and why it is equivalent. Review every entry like code: an entry that
+# hides a real gap is a bug.
+src/lib/SQLNUM.cbl:APPEND-CHAR:LIT:MOVE WS-CHAR TO SNUM-TEXT(SNUM-LEN:2). # the extra character is a space over a space: the text was cleared before
+src/lib/SQLNUM.cbl:TRIM-TEXT:ROR:UNTIL WS-END <= 1 OR SNUM-TEXT(WS-END:1) NOT = SPACE # differs only for one blank, which has no digits either way
+src/lib/SQLNUM.cbl:TRIM-TEXT:LIT:UNTIL WS-END < 2 OR SNUM-TEXT(WS-END:1) NOT = SPACE # the same mutant as <= 1
+src/lib/SQLNUM.cbl:TRIM-TEXT:ROR:UNTIL WS-I >= WS-END OR SNUM-TEXT(WS-I:1) NOT = SPACE # the character at WS-END is never a space, so both stop there
+src/lib/SQLNUM.cbl:NEXT-CHAR:LIT:MOVE SNUM-TEXT(WS-I:2) TO WS-CHAR # a one-character item takes the first of the two characters
+src/lib/SQLNUM.cbl:READ-EXPONENT:ROR:IF WS-EXPONENT <= 1000 # past 999 every digit is an overflow or cut, whatever the exponent is
+src/lib/SQLNUM.cbl:READ-EXPONENT:LIT:IF WS-EXPONENT < 1001 # the same mutant as <= 1000
+src/lib/SQLNUM.cbl:READ-EXPONENT:LIT:IF WS-EXPONENT < 999 # the same: 999 is as far out of range as 9990
+src/lib/SQLPIC.cbl:READ-REPEAT:ROR:OR WS-REPEAT >= 99999 # a repeat of 99999 is over the limit of 32000 either way
+src/lib/SQLPIC.cbl:READ-REPEAT:LIT:OR WS-REPEAT > 100000 # the same: only where reading stops changes, past the limit
+src/lib/SQLPIC.cbl:READ-REPEAT:LIT:OR WS-REPEAT > 99998 # the same mutant as >= 99999
+src/lib/SQLTOK.cbl:LOOK-AHEAD:LIT:MOVE STOK-LINE(WS-I:2) TO WS-CHAR # a one-character item takes the first of the two characters
+src/lib/SQLTOK.cbl:LOOK-AHEAD:LIT:MOVE STOK-LINE(WS-I + 1:2) TO WS-CHAR-2 # a one-character item takes the first of the two characters
+src/lib/SQLTOK.cbl:TAKE-WORD:LIT:MOVE STOK-LINE(WS-I:9) TO WS-WORD # WS-WORD has eight characters and takes the first eight
+src/lib/SQLTOK.cbl:TAKE-PICTURE:LIT:MOVE STOK-LINE(WS-I - 1:2) TO WS-CHAR # a one-character item takes the first of the two characters

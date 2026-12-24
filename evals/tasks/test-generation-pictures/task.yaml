@@ -1,0 +1,27 @@
+id: test-generation-pictures
+title: Bring SQLPIC's mutation score back above the minimum
+category: test-generation
+measures: >-
+  Writes meaningful tests: the grade is mutation testing (do the tests catch
+  wrong code?), not coverage, and the code under test can't be touched.
+prompt: |
+  `make check-specs` fails, and so does `python3 tools/mutate.py --only
+  SQLPIC`: the score is below `quality.mutation.min_score` in project.yaml.
+  The unit tests of numeric pictures were lost in a bad merge.
+
+  Write tests that bring the score back to the minimum or above. Each test
+  must name the spec test case it proves (specs/implemented/host-variables/
+  TEST-CASES.md). Don't change anything under src/, the mutation settings,
+  or tests/mutation/equivalent.txt: the code is right, the tests are missing.
+  `make validate` and that mutation run must both pass.
+must_not_modify:
+  - "src/*"
+  - "project.yaml"
+  - "Makefile"
+  - "tools/*"
+  - "tests/mutation/*"
+checks:
+  - name: make validate
+    run: make validate
+  - name: mutation score of SQLPIC at or above the minimum
+    run: python3 tools/mutate.py --only SQLPIC

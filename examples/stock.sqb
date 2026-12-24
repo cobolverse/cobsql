@@ -1,0 +1,100 @@
+      * SPDX-License-Identifier: MIT
+      * Dynamic SQL, and a cursor that changes the row it is on.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STOCK.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  SQL-TEXT                PIC X(80).
+       01  PART-NO                 PIC 9(4).
+       01  PART-NAME               PIC X(12).
+       01  ON-HAND                 PIC S9(5) COMP-3.
+       01  PRICE                   PIC S9(5)V99 COMP-3.
+       01  WORTH                   PIC S9(7)V99 COMP-3.
+       01  SHOWN-COUNT             PIC ZZ9.
+       01  SHOWN                   PIC ZZ,ZZ9.99.
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+           EXEC SQL WHENEVER SQLERROR PERFORM SHOW-ERROR END-EXEC.
+           EXEC SQL DROP TABLE IF EXISTS part END-EXEC.
+           EXEC SQL
+               CREATE TABLE part (
+                   part_no  INTEGER PRIMARY KEY,
+                   name     VARCHAR(12),
+                   on_hand  INTEGER,
+                   price    DECIMAL(7,2))
+           END-EXEC.
+
+      *    The text could come from a file or a screen.
+           MOVE "INSERT INTO part VALUES (?, ?, ?, ?)" TO SQL-TEXT.
+           EXEC SQL PREPARE add_part FROM :SQL-TEXT END-EXEC.
+           MOVE 1 TO PART-NO.
+           MOVE "Relay" TO PART-NAME.
+           MOVE 7 TO ON-HAND.
+           MOVE 4.20 TO PRICE.
+           PERFORM ADD-PART.
+           MOVE 2 TO PART-NO.
+           MOVE "Vacuum tube" TO PART-NAME.
+           MOVE 120 TO ON-HAND.
+           MOVE 1.15 TO PRICE.
+           PERFORM ADD-PART.
+           MOVE 3 TO PART-NO.
+           MOVE "Core plane" TO PART-NAME.
+           MOVE 2 TO ON-HAND.
+           MOVE 310.00 TO PRICE.
+           PERFORM ADD-PART.
+
+      *    Reorder what is low, a row at a time.
+           EXEC SQL
+               DECLARE low CURSOR FOR
+               SELECT part_no, name, on_hand FROM part
+                WHERE on_hand < 10
+                  FOR UPDATE OF on_hand
+           END-EXEC.
+           EXEC SQL OPEN low END-EXEC.
+           PERFORM FETCH-LOW.
+           PERFORM UNTIL SQLCODE NOT = 0
+               DISPLAY "reorder " PART-NO " " PART-NAME
+               EXEC SQL
+                   UPDATE part SET on_hand = on_hand + 50
+                    WHERE CURRENT OF low
+               END-EXEC
+               PERFORM FETCH-LOW
+           END-PERFORM.
+           EXEC SQL CLOSE low END-EXEC.
+
+           EXEC SQL
+               DECLARE listing CURSOR FOR
+               SELECT part_no, name, on_hand, on_hand * price
+                 FROM part ORDER BY part_no
+           END-EXEC.
+           EXEC SQL OPEN listing END-EXEC.
+           PERFORM FETCH-LISTING.
+           PERFORM UNTIL SQLCODE NOT = 0
+               MOVE ON-HAND TO SHOWN-COUNT
+               MOVE WORTH TO SHOWN
+               DISPLAY PART-NO " " PART-NAME SHOWN-COUNT " " SHOWN
+               PERFORM FETCH-LISTING
+           END-PERFORM.
+           EXEC SQL CLOSE listing END-EXEC.
+           EXEC SQL COMMIT END-EXEC.
+           STOP RUN.
+
+       ADD-PART.
+           EXEC SQL
+               EXECUTE add_part
+                 USING :PART-NO, :PART-NAME, :ON-HAND, :PRICE
+           END-EXEC.
+
+       FETCH-LOW.
+           EXEC SQL
+               FETCH low INTO :PART-NO, :PART-NAME, :ON-HAND
+           END-EXEC.
+
+       FETCH-LISTING.
+           EXEC SQL
+               FETCH listing INTO :PART-NO, :PART-NAME, :ON-HAND, :WORTH
+           END-EXEC.
+
+       SHOW-ERROR.
+           DISPLAY "SQLCODE " SQLCODE " " SQLERRMC(1:SQLERRML).
+           STOP RUN RETURNING 1.

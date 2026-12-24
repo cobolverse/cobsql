@@ -1,0 +1,88 @@
+diff --git a/specs/proposed/server-shutdown/DESIGN.md b/specs/proposed/server-shutdown/DESIGN.md
+new file mode 100644
+index 0000000..c1462dd
+--- /dev/null
++++ b/specs/proposed/server-shutdown/DESIGN.md
+@@ -0,0 +1,17 @@
++# Design: server-shutdown
++
++## Components
++
++`lib` only (SQLCOD). The drivers report the state as it is already.
++
++## Interfaces
++
++Unchanged: `SCODREC.cpy`, a state in and a code out.
++
++## Alternatives considered
++
++- **The whole class 57:** `57014` (cancelled) is not a lost connection.
++
++## Risks
++
++None known.
+diff --git a/specs/proposed/server-shutdown/IMPLEMENTATION.md b/specs/proposed/server-shutdown/IMPLEMENTATION.md
+new file mode 100644
+index 0000000..838be3a
+--- /dev/null
++++ b/specs/proposed/server-shutdown/IMPLEMENTATION.md
+@@ -0,0 +1,3 @@
++# Implementation: server-shutdown
++
++Not implemented yet.
+diff --git a/specs/proposed/server-shutdown/SPEC.md b/specs/proposed/server-shutdown/SPEC.md
+new file mode 100644
+index 0000000..dcca117
+--- /dev/null
++++ b/specs/proposed/server-shutdown/SPEC.md
+@@ -0,0 +1,38 @@
++---
++id: server-shutdown
++title: A server that shuts down is a lost connection
++status: approved
++owner: "@iladin"
++approved_by: "@iladin"
++interfaces: [SQLCOD]
++---
++
++# server-shutdown
++
++## Problem
++
++When PostgreSQL is stopped or restarted, or is still starting, programs get
++SQLCODE -901, "any other error". Batch programs that try again after a lost
++connection test for -30081, so they give up instead.
++
++## Behaviour
++
++`SQLCOD` gives -30081 for three more states:
++
++| SQLSTATE | PostgreSQL's name |
++|---|---|
++| 57P01 | admin_shutdown |
++| 57P02 | crash_shutdown |
++| 57P03 | cannot_connect_now |
++
++The other states of class 57 don't change: `57014` stays -952 and any other is
++-901. The table in docs/SQL.md has the new states in the row of -30081.
++
++## Compatibility
++
++Programs that test for -901 to find a shutdown see another number. Nothing in
++docs/SQL.md promised -901 for these states.
++
++## Non-goals
++
++Connecting again by itself.
+diff --git a/specs/proposed/server-shutdown/TEST-CASES.md b/specs/proposed/server-shutdown/TEST-CASES.md
+new file mode 100644
+index 0000000..db1282d
+--- /dev/null
++++ b/specs/proposed/server-shutdown/TEST-CASES.md
+@@ -0,0 +1,6 @@
++# Test cases: server-shutdown
++
++| ID | Case | Expected | Test |
++|---|---|---|---|
++| TC-CON-001 | 57P01, 57P02, 57P03 | -30081 |  |
++| TC-CON-002 | 57014, 57P04, 57000 | -952, -901, -901 |  |

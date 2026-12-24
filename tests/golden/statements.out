@@ -1,0 +1,431 @@
+      * TC-PP-001 TC-PP-002 TC-PP-003 TC-PP-004: each statement.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. "Statements".
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+      *> Added by cobsqlpp: what the CALLs pass.
+       01  CSQL-GO PIC X(8) VALUE "GO".
+       01  CSQL-END PIC X(8) VALUE "END".
+       01  CSQL-WORK.
+           05  CSQL-SET PIC X.
+           05  CSQL-IND PIC S9(9) SIGN LEADING SEPARATE.
+           05  CSQL-VLEN PIC S9(9) SIGN LEADING SEPARATE.
+       01  CSQL-N0 PIC S9(38) SIGN LEADING SEPARATE.
+       01  CSQL-N2 PIC S9(36)V9(2) SIGN LEADING SEPARATE.
+       01  CSQL-V1.
+           05  PIC X(19) VALUE "IN      C0001000N0N".
+           05  PIC X(40) VALUE "S".
+       01  CSQL-V2.
+           05  PIC X(19) VALUE "IN      C0002000N0N".
+           05  PIC X(40) VALUE "U".
+       01  CSQL-V3.
+           05  PIC X(19) VALUE "IN      N0000400N0N".
+           05  PIC X(40) VALUE "N".
+       01  CSQL-V4.
+           05  PIC X(19) VALUE "OUT     N0000400N0N".
+           05  PIC X(40) VALUE "N".
+       01  CSQL-V5.
+           05  PIC X(19) VALUE "OUT     C0001000N0N".
+           05  PIC X(40) VALUE "S".
+       01  CSQL-V6.
+           05  PIC X(19) VALUE "IN      N0000502Y0N".
+           05  PIC X(40) VALUE "T".
+       01  CSQL-V7.
+           05  PIC X(19) VALUE "OUT     C0002000N0N".
+           05  PIC X(40) VALUE "U".
+       01  CSQL-S1.
+           05  PIC X(8)  VALUE "CONNECT".
+           05  PIC X(32) VALUE "STATEMENTS".
+           05  PIC X(30) VALUE SPACES.
+           05  PIC X(4)  VALUE "NNNN".
+           05  PIC 9(5)  VALUE 7.
+           05  PIC X(7) VALUE "DEFAULT".
+       01  CSQL-S2.
+           05  PIC X(8)  VALUE "CONNECT".
+           05  PIC X(32) VALUE "STATEMENTS".
+           05  PIC X(30) VALUE SPACES.
+           05  PIC X(4)  VALUE "NNNN".
+           05  PIC 9(5)  VALUE 14.
+           05  PIC X(14) VALUE "sqlite:it's.db".
+       01  CSQL-S3.
+           05  PIC X(8)  VALUE "CONNECT".
+           05  PIC X(32) VALUE "STATEMENTS".
+           05  PIC X(30) VALUE SPACES.
+           05  PIC X(4)  VALUE "NNNN".
+           05  PIC 9(5)  VALUE 0.
+       01  CSQL-S4.
+           05  PIC X(8)  VALUE "CONNECT".
+           05  PIC X(32) VALUE "STATEMENTS".
+           05  PIC X(30) VALUE SPACES.
+           05  PIC X(4)  VALUE "NNNN".
+           05  PIC 9(5)  VALUE 5.
+           05  PIC X(5) VALUE "STOCK".
+       01  CSQL-S5.
+           05  PIC X(8)  VALUE "EXEC".
+           05  PIC X(32) VALUE "STATEMENTS".
+           05  PIC X(30) VALUE SPACES.
+           05  PIC X(4)  VALUE "NNNN".
+           05  PIC 9(5)  VALUE 42.
+           05  PIC X(32) VALUE "INSERT INTO item VALUES ($1, ""s""".
+           05  PIC X(10) VALUE ", 'it''s')".
+       01  CSQL-S6.
+           05  PIC X(8)  VALUE "SELECT".
+           05  PIC X(32) VALUE "STATEMENTS".
+           05  PIC X(30) VALUE SPACES.
+           05  PIC X(4)  VALUE "NNNN".
+           05  PIC 9(5)  VALUE 71.
+           05  PIC X(33) VALUE "SELECT n, s FROM item WHERE n = (".
+           05  PIC X(33) VALUE "SELECT MAX(n) FROM item WHERE s <".
+           05  PIC X(5) VALUE "> $1)".
+       01  CSQL-S7.
+           05  PIC X(8)  VALUE "SELECT".
+           05  PIC X(32) VALUE "STATEMENTS".
+           05  PIC X(30) VALUE SPACES.
+           05  PIC X(4)  VALUE "NNNN".
+           05  PIC 9(5)  VALUE 27.
+           05  PIC X(27) VALUE "SELECT a::integer FROM item".
+       01  CSQL-S8.
+           05  PIC X(8)  VALUE "SELECT".
+           05  PIC X(32) VALUE "STATEMENTS".
+           05  PIC X(30) VALUE SPACES.
+           05  PIC X(4)  VALUE "NNNN".
+           05  PIC 9(5)  VALUE 36.
+           05  PIC X(33) VALUE "WITH x AS (SELECT 1) SELECT * FRO".
+           05  PIC X(3) VALUE "M x".
+       01  CSQL-S9.
+           05  PIC X(8)  VALUE "SELECT".
+           05  PIC X(32) VALUE "STATEMENTS".
+           05  PIC X(30) VALUE SPACES.
+           05  PIC X(4)  VALUE "NNNN".
+           05  PIC 9(5)  VALUE 13.
+           05  PIC X(13) VALUE "SELECT $1 + 1".
+       01  CSQL-S10.
+           05  PIC X(8)  VALUE "EXEC".
+           05  PIC X(32) VALUE "STATEMENTS".
+           05  PIC X(30) VALUE SPACES.
+           05  PIC X(4)  VALUE "NNNN".
+           05  PIC 9(5)  VALUE 23.
+           05  PIC X(23) VALUE "SET search_path = stock".
+       01  CSQL-S11.
+           05  PIC X(8)  VALUE "EXEC".
+           05  PIC X(32) VALUE "STATEMENTS".
+           05  PIC X(30) VALUE SPACES.
+           05  PIC X(4)  VALUE "NNNN".
+           05  PIC 9(5)  VALUE 24.
+           05  PIC X(24) VALUE "UPDATE item SET n = n+$1".
+       01  CSQL-S12.
+           05  PIC X(8)  VALUE "OPEN".
+           05  PIC X(32) VALUE "STATEMENTS".
+           05  PIC X(30) VALUE "C1".
+           05  PIC X(4)  VALUE "NNNN".
+           05  PIC 9(5)  VALUE 42.
+           05  PIC X(33) VALUE "SELECT n FROM item WHERE n > $1 A".
+           05  PIC X(9) VALUE "ND s = $2".
+       01  CSQL-S13.
+           05  PIC X(8)  VALUE "FETCH".
+           05  PIC X(32) VALUE "STATEMENTS".
+           05  PIC X(30) VALUE "C1".
+           05  PIC X(4)  VALUE "NNNN".
+           05  PIC 9(5)  VALUE 0.
+       01  CSQL-S14.
+           05  PIC X(8)  VALUE "OPEN".
+           05  PIC X(32) VALUE "STATEMENTS".
+           05  PIC X(30) VALUE "C-2".
+           05  PIC X(4)  VALUE "YYYN".
+           05  PIC 9(5)  VALUE 18.
+           05  PIC X(18) VALUE "SELECT s FROM item".
+       01  CSQL-S15.
+           05  PIC X(8)  VALUE "FETCH".
+           05  PIC X(32) VALUE "STATEMENTS".
+           05  PIC X(30) VALUE "C-2".
+           05  PIC X(4)  VALUE "YYYN".
+           05  PIC 9(5)  VALUE 0.
+       01  CSQL-S16.
+           05  PIC X(8)  VALUE "EXECCUR".
+           05  PIC X(32) VALUE "STATEMENTS".
+           05  PIC X(30) VALUE "C-2".
+           05  PIC X(4)  VALUE "YYYN".
+           05  PIC 9(5)  VALUE 22.
+           05  PIC X(22) VALUE "UPDATE item SET n = $1".
+       01  CSQL-S17.
+           05  PIC X(8)  VALUE "EXECCUR".
+           05  PIC X(32) VALUE "STATEMENTS".
+           05  PIC X(30) VALUE "C-2".
+           05  PIC X(4)  VALUE "YYYN".
+           05  PIC 9(5)  VALUE 16.
+           05  PIC X(16) VALUE "DELETE FROM item".
+       01  CSQL-S18.
+           05  PIC X(8)  VALUE "CLOSE".
+           05  PIC X(32) VALUE "STATEMENTS".
+           05  PIC X(30) VALUE "C1".
+           05  PIC X(4)  VALUE "NNNN".
+           05  PIC 9(5)  VALUE 0.
+       01  CSQL-S19.
+           05  PIC X(8)  VALUE "PREPARE".
+           05  PIC X(32) VALUE "STATEMENTS".
+           05  PIC X(30) VALUE "P1".
+           05  PIC X(4)  VALUE "NNNN".
+           05  PIC 9(5)  VALUE 0.
+       01  CSQL-S20.
+           05  PIC X(8)  VALUE "PREPARE".
+           05  PIC X(32) VALUE "STATEMENTS".
+           05  PIC X(30) VALUE "P2".
+           05  PIC X(4)  VALUE "NNNN".
+           05  PIC 9(5)  VALUE 16.
+           05  PIC X(16) VALUE "DELETE FROM item".
+       01  CSQL-S21.
+           05  PIC X(8)  VALUE "EXECUTE".
+           05  PIC X(32) VALUE "STATEMENTS".
+           05  PIC X(30) VALUE "P1".
+           05  PIC X(4)  VALUE "NNNN".
+           05  PIC 9(5)  VALUE 0.
+       01  CSQL-S22.
+           05  PIC X(8)  VALUE "EXECUTE".
+           05  PIC X(32) VALUE "STATEMENTS".
+           05  PIC X(30) VALUE "P2".
+           05  PIC X(4)  VALUE "NNNN".
+           05  PIC 9(5)  VALUE 0.
+       01  CSQL-S23.
+           05  PIC X(8)  VALUE "OPEN".
+           05  PIC X(32) VALUE "STATEMENTS".
+           05  PIC X(30) VALUE "C3".
+           05  PIC X(4)  VALUE "NNNY".
+           05  PIC 9(5)  VALUE 62.
+           05  PIC X(33) VALUE "STATEMENTS                      P".
+           05  PIC X(29) VALUE "1                            ".
+       01  CSQL-S24.
+           05  PIC X(8)  VALUE "EXECIMM".
+           05  PIC X(32) VALUE "STATEMENTS".
+           05  PIC X(30) VALUE SPACES.
+           05  PIC X(4)  VALUE "NNNN".
+           05  PIC 9(5)  VALUE 0.
+       01  CSQL-S25.
+           05  PIC X(8)  VALUE "EXEC".
+           05  PIC X(32) VALUE "STATEMENTS".
+           05  PIC X(30) VALUE SPACES.
+           05  PIC X(4)  VALUE "NNNN".
+           05  PIC 9(5)  VALUE 11.
+           05  PIC X(11) VALUE "SAVEPOINT a".
+       01  CSQL-S26.
+           05  PIC X(8)  VALUE "EXEC".
+           05  PIC X(32) VALUE "STATEMENTS".
+           05  PIC X(30) VALUE SPACES.
+           05  PIC X(4)  VALUE "NNNN".
+           05  PIC 9(5)  VALUE 23.
+           05  PIC X(23) VALUE "ROLLBACK TO SAVEPOINT a".
+       01  CSQL-S27.
+           05  PIC X(8)  VALUE "COMMIT".
+           05  PIC X(32) VALUE "STATEMENTS".
+           05  PIC X(30) VALUE SPACES.
+           05  PIC X(4)  VALUE "NNNN".
+           05  PIC 9(5)  VALUE 0.
+       01  CSQL-S28.
+           05  PIC X(8)  VALUE "ROLLBACK".
+           05  PIC X(32) VALUE "STATEMENTS".
+           05  PIC X(30) VALUE SPACES.
+           05  PIC X(4)  VALUE "NNNN".
+           05  PIC 9(5)  VALUE 0.
+       01  CSQL-S29.
+           05  PIC X(8)  VALUE "SELECT".
+           05  PIC X(32) VALUE "STATEMENTS".
+           05  PIC X(30) VALUE SPACES.
+           05  PIC X(4)  VALUE "NNNN".
+           05  PIC 9(5)  VALUE 38.
+           05  PIC X(33) VALUE "SELECT CURRENT_DATE, CURRENT_TIME".
+           05  PIC X(5) VALUE "STAMP".
+       01  CSQL-S30.
+           05  PIC X(8)  VALUE "SELECT".
+           05  PIC X(32) VALUE "STATEMENTS".
+           05  PIC X(30) VALUE SPACES.
+           05  PIC X(4)  VALUE "NNNN".
+           05  PIC 9(5)  VALUE 26.
+           05  PIC X(26) VALUE "SELECT n FROM item LIMIT 5".
+       01  CSQL-S31.
+           05  PIC X(8)  VALUE "SELECT".
+           05  PIC X(32) VALUE "STATEMENTS".
+           05  PIC X(30) VALUE SPACES.
+           05  PIC X(4)  VALUE "NNNN".
+           05  PIC 9(5)  VALUE 26.
+           05  PIC X(26) VALUE "SELECT n FROM item LIMIT 1".
+       01  CSQL-S32.
+           05  PIC X(8)  VALUE "DISCONN".
+           05  PIC X(32) VALUE "STATEMENTS".
+           05  PIC X(30) VALUE SPACES.
+           05  PIC X(4)  VALUE "NNNN".
+           05  PIC 9(5)  VALUE 0.
+      *    EXEC SQL INCLUDE SQLCA END-EXEC
+       COPY SQLCA.
+      *    EXEC SQL BEGIN DECLARE SECTION END-EXEC
+       77  N            PIC 9(4).
+       77  S            PIC X(10).
+       77  T            PIC S9(3)V99 COMP-3.
+       77  U            PIC X(20).
+      *    EXEC SQL END DECLARE SECTION END-EXEC
+      *    EXEC SQL DECLARE item TABLE (n INTEGER, s CHAR(10)) END-EXEC
+       PROCEDURE DIVISION.
+       MAIN-LOGIC.
+      *    EXEC SQL CONNECT END-EXEC
+           CALL "COBSQL" USING SQLCA CSQL-S1
+           CALL "COBSQL" USING SQLCA CSQL-GO.
+      *    EXEC SQL CONNECT TO 'sqlite:it''s.db' END-EXEC
+           CALL "COBSQL" USING SQLCA CSQL-S2
+           CALL "COBSQL" USING SQLCA CSQL-GO.
+      *    EXEC SQL CONNECT TO :S USER :U USING :S END-EXEC
+           CALL "COBSQL" USING SQLCA CSQL-S3
+           CALL "COBSQL" USING SQLCA CSQL-V1 S CSQL-WORK
+           CALL "COBSQL" USING SQLCA CSQL-V2 U CSQL-WORK
+           CALL "COBSQL" USING SQLCA CSQL-V1 S CSQL-WORK
+           CALL "COBSQL" USING SQLCA CSQL-GO.
+      *    EXEC SQL CONNECT TO stock USER :U IDENTIFIED BY :S END-EXEC
+           CALL "COBSQL" USING SQLCA CSQL-S4
+           CALL "COBSQL" USING SQLCA CSQL-V2 U CSQL-WORK
+           CALL "COBSQL" USING SQLCA CSQL-V1 S CSQL-WORK
+           CALL "COBSQL" USING SQLCA CSQL-GO.
+      *    EXEC SQL INSERT INTO item VALUES (:N, "s", 'it''s') END-EXEC
+           CALL "COBSQL" USING SQLCA CSQL-S5
+           MOVE N TO CSQL-N0
+           CALL "COBSQL" USING SQLCA CSQL-V3 CSQL-N0 CSQL-WORK
+           CALL "COBSQL" USING SQLCA CSQL-GO.
+      *    EXEC SQL SELECT n, s INTO :N, :S FROM item -- comment
+      *        WHERE n = (SELECT MAX(n) FROM item WHERE s <> :S)
+      *    END-EXEC
+           CALL "COBSQL" USING SQLCA CSQL-S6
+           CALL "COBSQL" USING SQLCA CSQL-V1 S CSQL-WORK
+           CALL "COBSQL" USING SQLCA CSQL-GO
+           CALL "COBSQL" USING SQLCA CSQL-V4 CSQL-N0 CSQL-WORK
+           IF CSQL-SET = "Y" MOVE CSQL-N0 TO N END-IF
+           CALL "COBSQL" USING SQLCA CSQL-V5 S CSQL-WORK
+           CALL "COBSQL" USING SQLCA CSQL-END.
+      *    EXEC SQL SELECT a::integer INTO :N FROM item END-EXEC
+           CALL "COBSQL" USING SQLCA CSQL-S7
+           CALL "COBSQL" USING SQLCA CSQL-GO
+           CALL "COBSQL" USING SQLCA CSQL-V4 CSQL-N0 CSQL-WORK
+           IF CSQL-SET = "Y" MOVE CSQL-N0 TO N END-IF
+           CALL "COBSQL" USING SQLCA CSQL-END.
+      *    EXEC SQL
+      *        WITH x AS (SELECT 1) SELECT * INTO :N FROM x
+      *    END-EXEC
+           CALL "COBSQL" USING SQLCA CSQL-S8
+           CALL "COBSQL" USING SQLCA CSQL-GO
+           CALL "COBSQL" USING SQLCA CSQL-V4 CSQL-N0 CSQL-WORK
+           IF CSQL-SET = "Y" MOVE CSQL-N0 TO N END-IF
+           CALL "COBSQL" USING SQLCA CSQL-END.
+      *    EXEC SQL SET :N = :N + 1 END-EXEC
+           CALL "COBSQL" USING SQLCA CSQL-S9
+           MOVE N TO CSQL-N0
+           CALL "COBSQL" USING SQLCA CSQL-V3 CSQL-N0 CSQL-WORK
+           CALL "COBSQL" USING SQLCA CSQL-GO
+           CALL "COBSQL" USING SQLCA CSQL-V4 CSQL-N0 CSQL-WORK
+           IF CSQL-SET = "Y" MOVE CSQL-N0 TO N END-IF
+           CALL "COBSQL" USING SQLCA CSQL-END.
+      *    EXEC SQL SET search_path = stock END-EXEC
+           CALL "COBSQL" USING SQLCA CSQL-S10
+           CALL "COBSQL" USING SQLCA CSQL-GO.
+      *    EXEC SQL UPDATE item SET n = n+:N END-EXEC
+           CALL "COBSQL" USING SQLCA CSQL-S11
+           MOVE N TO CSQL-N0
+           CALL "COBSQL" USING SQLCA CSQL-V3 CSQL-N0 CSQL-WORK
+           CALL "COBSQL" USING SQLCA CSQL-GO.
+      *    EXEC SQL DECLARE c1 CURSOR FOR
+      *        SELECT n FROM item WHERE n > :N AND s = :S END-EXEC
+           CONTINUE.
+      *    EXEC SQL DECLARE c-2 CURSOR WITH HOLD FOR SELECT s FROM item
+      *        FOR UPDATE OF s END-EXEC
+           CONTINUE.
+      *    EXEC SQL OPEN c1 END-EXEC
+           CALL "COBSQL" USING SQLCA CSQL-S12
+           MOVE N TO CSQL-N0
+           CALL "COBSQL" USING SQLCA CSQL-V3 CSQL-N0 CSQL-WORK
+           CALL "COBSQL" USING SQLCA CSQL-V1 S CSQL-WORK
+           CALL "COBSQL" USING SQLCA CSQL-GO.
+      *    EXEC SQL FETCH NEXT FROM c1 INTO :N END-EXEC
+           CALL "COBSQL" USING SQLCA CSQL-S13
+           CALL "COBSQL" USING SQLCA CSQL-GO
+           CALL "COBSQL" USING SQLCA CSQL-V4 CSQL-N0 CSQL-WORK
+           IF CSQL-SET = "Y" MOVE CSQL-N0 TO N END-IF
+           CALL "COBSQL" USING SQLCA CSQL-END.
+      *    EXEC SQL OPEN C-2 END-EXEC
+           CALL "COBSQL" USING SQLCA CSQL-S14
+           CALL "COBSQL" USING SQLCA CSQL-GO.
+      *    EXEC SQL FETCH c-2 INTO :S END-EXEC
+           CALL "COBSQL" USING SQLCA CSQL-S15
+           CALL "COBSQL" USING SQLCA CSQL-GO
+           CALL "COBSQL" USING SQLCA CSQL-V5 S CSQL-WORK
+           CALL "COBSQL" USING SQLCA CSQL-END.
+      *    EXEC SQL UPDATE item SET n = :N WHERE CURRENT OF c-2
+      *    END-EXEC
+           CALL "COBSQL" USING SQLCA CSQL-S16
+           MOVE N TO CSQL-N0
+           CALL "COBSQL" USING SQLCA CSQL-V3 CSQL-N0 CSQL-WORK
+           CALL "COBSQL" USING SQLCA CSQL-GO.
+      *    EXEC SQL DELETE FROM item WHERE CURRENT OF c-2 END-EXEC
+           CALL "COBSQL" USING SQLCA CSQL-S17
+           CALL "COBSQL" USING SQLCA CSQL-GO.
+      *    EXEC SQL CLOSE c1 END-EXEC
+           CALL "COBSQL" USING SQLCA CSQL-S18
+           CALL "COBSQL" USING SQLCA CSQL-GO.
+      *    EXEC SQL PREPARE p1 FROM :S END-EXEC
+           CALL "COBSQL" USING SQLCA CSQL-S19
+           CALL "COBSQL" USING SQLCA CSQL-V1 S CSQL-WORK
+           CALL "COBSQL" USING SQLCA CSQL-GO.
+      *    EXEC SQL PREPARE p2 FROM 'DELETE FROM item' END-EXEC
+           CALL "COBSQL" USING SQLCA CSQL-S20
+           CALL "COBSQL" USING SQLCA CSQL-GO.
+      *    EXEC SQL EXECUTE p1 USING :N, :T END-EXEC
+           CALL "COBSQL" USING SQLCA CSQL-S21
+           MOVE N TO CSQL-N0
+           CALL "COBSQL" USING SQLCA CSQL-V3 CSQL-N0 CSQL-WORK
+           MOVE T TO CSQL-N2
+           CALL "COBSQL" USING SQLCA CSQL-V6 CSQL-N2 CSQL-WORK
+           CALL "COBSQL" USING SQLCA CSQL-GO.
+      *    EXEC SQL EXECUTE p2 END-EXEC
+           CALL "COBSQL" USING SQLCA CSQL-S22
+           CALL "COBSQL" USING SQLCA CSQL-GO.
+      *    EXEC SQL DECLARE c3 CURSOR FOR p1 END-EXEC
+           CONTINUE.
+      *    EXEC SQL OPEN c3 USING :N END-EXEC
+           CALL "COBSQL" USING SQLCA CSQL-S23
+           MOVE N TO CSQL-N0
+           CALL "COBSQL" USING SQLCA CSQL-V3 CSQL-N0 CSQL-WORK
+           CALL "COBSQL" USING SQLCA CSQL-GO.
+      *    EXEC SQL EXECUTE IMMEDIATE :S END-EXEC
+           CALL "COBSQL" USING SQLCA CSQL-S24
+           CALL "COBSQL" USING SQLCA CSQL-V1 S CSQL-WORK
+           CALL "COBSQL" USING SQLCA CSQL-GO.
+      *    EXEC SQL SAVEPOINT a END-EXEC
+           CALL "COBSQL" USING SQLCA CSQL-S25
+           CALL "COBSQL" USING SQLCA CSQL-GO.
+      *    EXEC SQL ROLLBACK TO SAVEPOINT a END-EXEC
+           CALL "COBSQL" USING SQLCA CSQL-S26
+           CALL "COBSQL" USING SQLCA CSQL-GO.
+      *    EXEC SQL COMMIT WORK END-EXEC
+           CALL "COBSQL" USING SQLCA CSQL-S27
+           CALL "COBSQL" USING SQLCA CSQL-GO.
+      *    EXEC SQL ROLLBACK END-EXEC
+           CALL "COBSQL" USING SQLCA CSQL-S28
+           CALL "COBSQL" USING SQLCA CSQL-GO.
+      *    EXEC SQL SELECT CURRENT DATE, CURRENT TIMESTAMP INTO :S, :U
+      *        FROM SYSIBM.SYSDUMMY1 WITH UR END-EXEC
+           CALL "COBSQL" USING SQLCA CSQL-S29
+           CALL "COBSQL" USING SQLCA CSQL-GO
+           CALL "COBSQL" USING SQLCA CSQL-V5 S CSQL-WORK
+           CALL "COBSQL" USING SQLCA CSQL-V7 U CSQL-WORK
+           CALL "COBSQL" USING SQLCA CSQL-END.
+      *    EXEC SQL SELECT n INTO :N FROM item
+      *        FETCH FIRST 5 ROWS ONLY OPTIMIZE FOR 1 ROW END-EXEC
+           CALL "COBSQL" USING SQLCA CSQL-S30
+           CALL "COBSQL" USING SQLCA CSQL-GO
+           CALL "COBSQL" USING SQLCA CSQL-V4 CSQL-N0 CSQL-WORK
+           IF CSQL-SET = "Y" MOVE CSQL-N0 TO N END-IF
+           CALL "COBSQL" USING SQLCA CSQL-END.
+      *    EXEC SQL SELECT n INTO :N FROM item
+      *        FETCH FIRST ROW ONLY FOR FETCH ONLY END-EXEC
+           CALL "COBSQL" USING SQLCA CSQL-S31
+           CALL "COBSQL" USING SQLCA CSQL-GO
+           CALL "COBSQL" USING SQLCA CSQL-V4 CSQL-N0 CSQL-WORK
+           IF CSQL-SET = "Y" MOVE CSQL-N0 TO N END-IF
+           CALL "COBSQL" USING SQLCA CSQL-END.
+      *    EXEC SQL DISCONNECT CURRENT END-EXEC
+           CALL "COBSQL" USING SQLCA CSQL-S32
+           CALL "COBSQL" USING SQLCA CSQL-GO.
+           STOP RUN.

@@ -1,0 +1,751 @@
+      *> Unit tests for src/lib/SQLTOK.cbl (cutlass suite).
+      *> Each TESTCASE names the spec case it proves; make check-specs
+      *> fails if a case has no test.
+       TESTSUITE "SQLTOK: one line of COBOL or SQL to tokens"
+       PROGRAM "../../src/lib/SQLTOK.cbl"
+
+       BEFORE-EACH
+           MOVE SPACES TO STOK-REC
+           MOVE 1 TO STOK-POS
+
+       TESTCASE "TC-TOK-001 COBOL words keep their hyphens"
+           MOVE "C" TO STOK-MODE
+           MOVE "  MOVE WS-A_1 TO Z."
+               TO STOK-LINE
+           MOVE 19 TO STOK-LEN
+           MOVE 1 TO STOK-POS
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "W"
+           EXPECT STOK-START TO BE 3
+           EXPECT STOK-SIZE TO BE 4
+           EXPECT STOK-SPACED TO BE "Y"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "W"
+           EXPECT STOK-START TO BE 8
+           EXPECT STOK-SIZE TO BE 6
+           EXPECT STOK-SPACED TO BE "Y"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "W"
+           EXPECT STOK-START TO BE 15
+           EXPECT STOK-SIZE TO BE 2
+           EXPECT STOK-SPACED TO BE "Y"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "W"
+           EXPECT STOK-START TO BE 18
+           EXPECT STOK-SIZE TO BE 1
+           EXPECT STOK-SPACED TO BE "Y"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "P"
+           EXPECT STOK-START TO BE 19
+           EXPECT STOK-SIZE TO BE 1
+           EXPECT STOK-SPACED TO BE "N"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-END TO BE TRUE
+           EXPECT STOK-POS TO BE 20
+           EXPECT STOK-SIZE TO BE 0
+           MOVE "C" TO STOK-MODE
+           MOVE "a-z"
+               TO STOK-LINE
+           MOVE 3 TO STOK-LEN
+           MOVE 1 TO STOK-POS
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "W"
+           EXPECT STOK-START TO BE 1
+           EXPECT STOK-SIZE TO BE 3
+           EXPECT STOK-SPACED TO BE "Y"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-END TO BE TRUE
+           EXPECT STOK-POS TO BE 4
+           EXPECT STOK-SIZE TO BE 0
+
+       TESTCASE "TC-TOK-002 a hyphen in SQL is a minus sign"
+           MOVE "S" TO STOK-MODE
+           MOVE "a-b END-EXEC."
+               TO STOK-LINE
+           MOVE 13 TO STOK-LEN
+           MOVE 1 TO STOK-POS
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "W"
+           EXPECT STOK-START TO BE 1
+           EXPECT STOK-SIZE TO BE 1
+           EXPECT STOK-SPACED TO BE "Y"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "P"
+           EXPECT STOK-START TO BE 2
+           EXPECT STOK-SIZE TO BE 1
+           EXPECT STOK-SPACED TO BE "N"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "W"
+           EXPECT STOK-START TO BE 3
+           EXPECT STOK-SIZE TO BE 1
+           EXPECT STOK-SPACED TO BE "N"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "W"
+           EXPECT STOK-START TO BE 5
+           EXPECT STOK-SIZE TO BE 8
+           EXPECT STOK-SPACED TO BE "Y"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "P"
+           EXPECT STOK-START TO BE 13
+           EXPECT STOK-SIZE TO BE 1
+           EXPECT STOK-SPACED TO BE "N"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-END TO BE TRUE
+           EXPECT STOK-POS TO BE 14
+           EXPECT STOK-SIZE TO BE 0
+           MOVE "S" TO STOK-MODE
+           MOVE "end-exec"
+               TO STOK-LINE
+           MOVE 8 TO STOK-LEN
+           MOVE 1 TO STOK-POS
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "W"
+           EXPECT STOK-START TO BE 1
+           EXPECT STOK-SIZE TO BE 8
+           EXPECT STOK-SPACED TO BE "Y"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-END TO BE TRUE
+           EXPECT STOK-POS TO BE 9
+           EXPECT STOK-SIZE TO BE 0
+           MOVE "S" TO STOK-MODE
+           MOVE "END-EXE"
+               TO STOK-LINE
+           MOVE 7 TO STOK-LEN
+           MOVE 1 TO STOK-POS
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "W"
+           EXPECT STOK-START TO BE 1
+           EXPECT STOK-SIZE TO BE 3
+           EXPECT STOK-SPACED TO BE "Y"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "P"
+           EXPECT STOK-START TO BE 4
+           EXPECT STOK-SIZE TO BE 1
+           EXPECT STOK-SPACED TO BE "N"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "W"
+           EXPECT STOK-START TO BE 5
+           EXPECT STOK-SIZE TO BE 3
+           EXPECT STOK-SPACED TO BE "N"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-END TO BE TRUE
+           EXPECT STOK-POS TO BE 8
+           EXPECT STOK-SIZE TO BE 0
+           MOVE "S" TO STOK-MODE
+           MOVE "x"
+               TO STOK-LINE
+           MOVE 1 TO STOK-LEN
+           MOVE 1 TO STOK-POS
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "W"
+           EXPECT STOK-START TO BE 1
+           EXPECT STOK-SIZE TO BE 1
+           EXPECT STOK-SPACED TO BE "Y"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-END TO BE TRUE
+           EXPECT STOK-POS TO BE 2
+           EXPECT STOK-SIZE TO BE 0
+
+       TESTCASE "TC-TOK-003 strings, with a doubled quote in them"
+           MOVE "S" TO STOK-MODE
+           MOVE "'it''s' x"
+               TO STOK-LINE
+           MOVE 9 TO STOK-LEN
+           MOVE 1 TO STOK-POS
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "S"
+           EXPECT STOK-START TO BE 1
+           EXPECT STOK-SIZE TO BE 7
+           EXPECT STOK-SPACED TO BE "Y"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "W"
+           EXPECT STOK-START TO BE 9
+           EXPECT STOK-SIZE TO BE 1
+           EXPECT STOK-SPACED TO BE "Y"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-END TO BE TRUE
+           EXPECT STOK-POS TO BE 10
+           EXPECT STOK-SIZE TO BE 0
+           MOVE "C" TO STOK-MODE
+           MOVE """a """"b"""""" ."
+               TO STOK-LINE
+           MOVE 11 TO STOK-LEN
+           MOVE 1 TO STOK-POS
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "S"
+           EXPECT STOK-START TO BE 1
+           EXPECT STOK-SIZE TO BE 9
+           EXPECT STOK-SPACED TO BE "Y"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "P"
+           EXPECT STOK-START TO BE 11
+           EXPECT STOK-SIZE TO BE 1
+           EXPECT STOK-SPACED TO BE "Y"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-END TO BE TRUE
+           EXPECT STOK-POS TO BE 12
+           EXPECT STOK-SIZE TO BE 0
+           MOVE "S" TO STOK-MODE
+           MOVE """a'b"""
+               TO STOK-LINE
+           MOVE 5 TO STOK-LEN
+           MOVE 1 TO STOK-POS
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "S"
+           EXPECT STOK-START TO BE 1
+           EXPECT STOK-SIZE TO BE 5
+           EXPECT STOK-SPACED TO BE "Y"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-END TO BE TRUE
+           EXPECT STOK-POS TO BE 6
+           EXPECT STOK-SIZE TO BE 0
+           MOVE "S" TO STOK-MODE
+           MOVE "''"
+               TO STOK-LINE
+           MOVE 2 TO STOK-LEN
+           MOVE 1 TO STOK-POS
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "S"
+           EXPECT STOK-START TO BE 1
+           EXPECT STOK-SIZE TO BE 2
+           EXPECT STOK-SPACED TO BE "Y"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-END TO BE TRUE
+           EXPECT STOK-POS TO BE 3
+           EXPECT STOK-SIZE TO BE 0
+           MOVE "S" TO STOK-MODE
+           MOVE "'a','b'"
+               TO STOK-LINE
+           MOVE 7 TO STOK-LEN
+           MOVE 1 TO STOK-POS
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "S"
+           EXPECT STOK-START TO BE 1
+           EXPECT STOK-SIZE TO BE 3
+           EXPECT STOK-SPACED TO BE "Y"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "P"
+           EXPECT STOK-START TO BE 4
+           EXPECT STOK-SIZE TO BE 1
+           EXPECT STOK-SPACED TO BE "N"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "S"
+           EXPECT STOK-START TO BE 5
+           EXPECT STOK-SIZE TO BE 3
+           EXPECT STOK-SPACED TO BE "N"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-END TO BE TRUE
+           EXPECT STOK-POS TO BE 8
+           EXPECT STOK-SIZE TO BE 0
+
+       TESTCASE "TC-TOK-004 comments end the line"
+           MOVE "C" TO STOK-MODE
+           MOVE "GOBACK. *> a : b"
+               TO STOK-LINE
+           MOVE 16 TO STOK-LEN
+           MOVE 1 TO STOK-POS
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "W"
+           EXPECT STOK-START TO BE 1
+           EXPECT STOK-SIZE TO BE 6
+           EXPECT STOK-SPACED TO BE "Y"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "P"
+           EXPECT STOK-START TO BE 7
+           EXPECT STOK-SIZE TO BE 1
+           EXPECT STOK-SPACED TO BE "N"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-END TO BE TRUE
+           EXPECT STOK-POS TO BE 17
+           EXPECT STOK-SIZE TO BE 0
+           MOVE "S" TO STOK-MODE
+           MOVE "a -- b"
+               TO STOK-LINE
+           MOVE 6 TO STOK-LEN
+           MOVE 1 TO STOK-POS
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "W"
+           EXPECT STOK-START TO BE 1
+           EXPECT STOK-SIZE TO BE 1
+           EXPECT STOK-SPACED TO BE "Y"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-END TO BE TRUE
+           EXPECT STOK-POS TO BE 7
+           EXPECT STOK-SIZE TO BE 0
+           MOVE "C" TO STOK-MODE
+           MOVE "a * b"
+               TO STOK-LINE
+           MOVE 5 TO STOK-LEN
+           MOVE 1 TO STOK-POS
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "W"
+           EXPECT STOK-START TO BE 1
+           EXPECT STOK-SIZE TO BE 1
+           EXPECT STOK-SPACED TO BE "Y"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "P"
+           EXPECT STOK-START TO BE 3
+           EXPECT STOK-SIZE TO BE 1
+           EXPECT STOK-SPACED TO BE "Y"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "W"
+           EXPECT STOK-START TO BE 5
+           EXPECT STOK-SIZE TO BE 1
+           EXPECT STOK-SPACED TO BE "Y"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-END TO BE TRUE
+           EXPECT STOK-POS TO BE 6
+           EXPECT STOK-SIZE TO BE 0
+           MOVE "S" TO STOK-MODE
+           MOVE "a *> b"
+               TO STOK-LINE
+           MOVE 6 TO STOK-LEN
+           MOVE 1 TO STOK-POS
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "W"
+           EXPECT STOK-START TO BE 1
+           EXPECT STOK-SIZE TO BE 1
+           EXPECT STOK-SPACED TO BE "Y"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "P"
+           EXPECT STOK-START TO BE 3
+           EXPECT STOK-SIZE TO BE 1
+           EXPECT STOK-SPACED TO BE "Y"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "P"
+           EXPECT STOK-START TO BE 4
+           EXPECT STOK-SIZE TO BE 1
+           EXPECT STOK-SPACED TO BE "N"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "W"
+           EXPECT STOK-START TO BE 6
+           EXPECT STOK-SIZE TO BE 1
+           EXPECT STOK-SPACED TO BE "Y"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-END TO BE TRUE
+           EXPECT STOK-POS TO BE 7
+           EXPECT STOK-SIZE TO BE 0
+           MOVE "S" TO STOK-MODE
+           MOVE "a - -b"
+               TO STOK-LINE
+           MOVE 6 TO STOK-LEN
+           MOVE 1 TO STOK-POS
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "W"
+           EXPECT STOK-START TO BE 1
+           EXPECT STOK-SIZE TO BE 1
+           EXPECT STOK-SPACED TO BE "Y"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "P"
+           EXPECT STOK-START TO BE 3
+           EXPECT STOK-SIZE TO BE 1
+           EXPECT STOK-SPACED TO BE "Y"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "P"
+           EXPECT STOK-START TO BE 5
+           EXPECT STOK-SIZE TO BE 1
+           EXPECT STOK-SPACED TO BE "Y"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "W"
+           EXPECT STOK-START TO BE 6
+           EXPECT STOK-SIZE TO BE 1
+           EXPECT STOK-SPACED TO BE "N"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-END TO BE TRUE
+           EXPECT STOK-POS TO BE 7
+           EXPECT STOK-SIZE TO BE 0
+
+       TESTCASE "TC-TOK-005 host variables"
+           MOVE "S" TO STOK-MODE
+           MOVE ":A"
+               TO STOK-LINE
+           MOVE 2 TO STOK-LEN
+           MOVE 1 TO STOK-POS
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "H"
+           EXPECT STOK-START TO BE 1
+           EXPECT STOK-SIZE TO BE 2
+           EXPECT STOK-SPACED TO BE "Y"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-END TO BE TRUE
+           EXPECT STOK-POS TO BE 3
+           EXPECT STOK-SIZE TO BE 0
+           MOVE "S" TO STOK-MODE
+           MOVE ":WS-A,:G.F-1:I"
+               TO STOK-LINE
+           MOVE 14 TO STOK-LEN
+           MOVE 1 TO STOK-POS
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "H"
+           EXPECT STOK-START TO BE 1
+           EXPECT STOK-SIZE TO BE 5
+           EXPECT STOK-SPACED TO BE "Y"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "P"
+           EXPECT STOK-START TO BE 6
+           EXPECT STOK-SIZE TO BE 1
+           EXPECT STOK-SPACED TO BE "N"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "H"
+           EXPECT STOK-START TO BE 7
+           EXPECT STOK-SIZE TO BE 6
+           EXPECT STOK-SPACED TO BE "N"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "H"
+           EXPECT STOK-START TO BE 13
+           EXPECT STOK-SIZE TO BE 2
+           EXPECT STOK-SPACED TO BE "N"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-END TO BE TRUE
+           EXPECT STOK-POS TO BE 15
+           EXPECT STOK-SIZE TO BE 0
+           MOVE "S" TO STOK-MODE
+           MOVE ":A-1"
+               TO STOK-LINE
+           MOVE 4 TO STOK-LEN
+           MOVE 1 TO STOK-POS
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "H"
+           EXPECT STOK-START TO BE 1
+           EXPECT STOK-SIZE TO BE 4
+           EXPECT STOK-SPACED TO BE "Y"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-END TO BE TRUE
+           EXPECT STOK-POS TO BE 5
+           EXPECT STOK-SIZE TO BE 0
+           MOVE "S" TO STOK-MODE
+           MOVE ":A - 1"
+               TO STOK-LINE
+           MOVE 6 TO STOK-LEN
+           MOVE 1 TO STOK-POS
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "H"
+           EXPECT STOK-START TO BE 1
+           EXPECT STOK-SIZE TO BE 2
+           EXPECT STOK-SPACED TO BE "Y"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "P"
+           EXPECT STOK-START TO BE 4
+           EXPECT STOK-SIZE TO BE 1
+           EXPECT STOK-SPACED TO BE "Y"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "W"
+           EXPECT STOK-START TO BE 6
+           EXPECT STOK-SIZE TO BE 1
+           EXPECT STOK-SPACED TO BE "Y"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-END TO BE TRUE
+           EXPECT STOK-POS TO BE 7
+           EXPECT STOK-SIZE TO BE 0
+           MOVE "S" TO STOK-MODE
+           MOVE ":A. x"
+               TO STOK-LINE
+           MOVE 5 TO STOK-LEN
+           MOVE 1 TO STOK-POS
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "H"
+           EXPECT STOK-START TO BE 1
+           EXPECT STOK-SIZE TO BE 2
+           EXPECT STOK-SPACED TO BE "Y"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "P"
+           EXPECT STOK-START TO BE 3
+           EXPECT STOK-SIZE TO BE 1
+           EXPECT STOK-SPACED TO BE "N"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "W"
+           EXPECT STOK-START TO BE 5
+           EXPECT STOK-SIZE TO BE 1
+           EXPECT STOK-SPACED TO BE "Y"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-END TO BE TRUE
+           EXPECT STOK-POS TO BE 6
+           EXPECT STOK-SIZE TO BE 0
+           MOVE "S" TO STOK-MODE
+           MOVE ":9A"
+               TO STOK-LINE
+           MOVE 3 TO STOK-LEN
+           MOVE 1 TO STOK-POS
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "H"
+           EXPECT STOK-START TO BE 1
+           EXPECT STOK-SIZE TO BE 3
+           EXPECT STOK-SPACED TO BE "Y"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-END TO BE TRUE
+           EXPECT STOK-POS TO BE 4
+           EXPECT STOK-SIZE TO BE 0
+           MOVE "S" TO STOK-MODE
+           MOVE ":a_b)"
+               TO STOK-LINE
+           MOVE 5 TO STOK-LEN
+           MOVE 1 TO STOK-POS
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "H"
+           EXPECT STOK-START TO BE 1
+           EXPECT STOK-SIZE TO BE 4
+           EXPECT STOK-SPACED TO BE "Y"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "P"
+           EXPECT STOK-START TO BE 5
+           EXPECT STOK-SIZE TO BE 1
+           EXPECT STOK-SPACED TO BE "N"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-END TO BE TRUE
+           EXPECT STOK-POS TO BE 6
+           EXPECT STOK-SIZE TO BE 0
+           MOVE "S" TO STOK-MODE
+           MOVE ":z:"
+               TO STOK-LINE
+           MOVE 3 TO STOK-LEN
+           MOVE 1 TO STOK-POS
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "H"
+           EXPECT STOK-START TO BE 1
+           EXPECT STOK-SIZE TO BE 2
+           EXPECT STOK-SPACED TO BE "Y"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "P"
+           EXPECT STOK-START TO BE 3
+           EXPECT STOK-SIZE TO BE 1
+           EXPECT STOK-SPACED TO BE "N"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-END TO BE TRUE
+           EXPECT STOK-POS TO BE 4
+           EXPECT STOK-SIZE TO BE 0
+           MOVE "S" TO STOK-MODE
+           MOVE ":A-"
+               TO STOK-LINE
+           MOVE 3 TO STOK-LEN
+           MOVE 1 TO STOK-POS
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "H"
+           EXPECT STOK-START TO BE 1
+           EXPECT STOK-SIZE TO BE 2
+           EXPECT STOK-SPACED TO BE "Y"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "P"
+           EXPECT STOK-START TO BE 3
+           EXPECT STOK-SIZE TO BE 1
+           EXPECT STOK-SPACED TO BE "N"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-END TO BE TRUE
+           EXPECT STOK-POS TO BE 4
+           EXPECT STOK-SIZE TO BE 0
+
+       TESTCASE "TC-TOK-006 casts and slices are not host variables"
+           MOVE "S" TO STOK-MODE
+           MOVE "a::text"
+               TO STOK-LINE
+           MOVE 7 TO STOK-LEN
+           MOVE 1 TO STOK-POS
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "W"
+           EXPECT STOK-START TO BE 1
+           EXPECT STOK-SIZE TO BE 1
+           EXPECT STOK-SPACED TO BE "Y"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "P"
+           EXPECT STOK-START TO BE 2
+           EXPECT STOK-SIZE TO BE 2
+           EXPECT STOK-SPACED TO BE "N"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "W"
+           EXPECT STOK-START TO BE 4
+           EXPECT STOK-SIZE TO BE 4
+           EXPECT STOK-SPACED TO BE "N"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-END TO BE TRUE
+           EXPECT STOK-POS TO BE 8
+           EXPECT STOK-SIZE TO BE 0
+           MOVE "S" TO STOK-MODE
+           MOVE "a[1:2]"
+               TO STOK-LINE
+           MOVE 6 TO STOK-LEN
+           MOVE 1 TO STOK-POS
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "W"
+           EXPECT STOK-START TO BE 1
+           EXPECT STOK-SIZE TO BE 1
+           EXPECT STOK-SPACED TO BE "Y"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "P"
+           EXPECT STOK-START TO BE 2
+           EXPECT STOK-SIZE TO BE 1
+           EXPECT STOK-SPACED TO BE "N"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "W"
+           EXPECT STOK-START TO BE 3
+           EXPECT STOK-SIZE TO BE 1
+           EXPECT STOK-SPACED TO BE "N"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "P"
+           EXPECT STOK-START TO BE 4
+           EXPECT STOK-SIZE TO BE 1
+           EXPECT STOK-SPACED TO BE "N"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "W"
+           EXPECT STOK-START TO BE 5
+           EXPECT STOK-SIZE TO BE 1
+           EXPECT STOK-SPACED TO BE "N"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "P"
+           EXPECT STOK-START TO BE 6
+           EXPECT STOK-SIZE TO BE 1
+           EXPECT STOK-SPACED TO BE "N"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-END TO BE TRUE
+           EXPECT STOK-POS TO BE 7
+           EXPECT STOK-SIZE TO BE 0
+           MOVE "S" TO STOK-MODE
+           MOVE "a : b"
+               TO STOK-LINE
+           MOVE 5 TO STOK-LEN
+           MOVE 1 TO STOK-POS
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "W"
+           EXPECT STOK-START TO BE 1
+           EXPECT STOK-SIZE TO BE 1
+           EXPECT STOK-SPACED TO BE "Y"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "P"
+           EXPECT STOK-START TO BE 3
+           EXPECT STOK-SIZE TO BE 1
+           EXPECT STOK-SPACED TO BE "Y"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "W"
+           EXPECT STOK-START TO BE 5
+           EXPECT STOK-SIZE TO BE 1
+           EXPECT STOK-SPACED TO BE "Y"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-END TO BE TRUE
+           EXPECT STOK-POS TO BE 6
+           EXPECT STOK-SIZE TO BE 0
+           MOVE "S" TO STOK-MODE
+           MOVE ":_1"
+               TO STOK-LINE
+           MOVE 3 TO STOK-LEN
+           MOVE 1 TO STOK-POS
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "P"
+           EXPECT STOK-START TO BE 1
+           EXPECT STOK-SIZE TO BE 1
+           EXPECT STOK-SPACED TO BE "Y"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-TYPE TO BE "W"
+           EXPECT STOK-START TO BE 2
+           EXPECT STOK-SIZE TO BE 2
+           EXPECT STOK-SPACED TO BE "N"
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-END TO BE TRUE
+           EXPECT STOK-POS TO BE 4
+           EXPECT STOK-SIZE TO BE 0
+
+       TESTCASE "TC-TOK-007 a picture goes on to the next blank"
+           MOVE "P" TO STOK-MODE
+           MOVE " S9(4)V99. X" TO STOK-LINE
+           MOVE 12 TO STOK-LEN
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-WORD TO BE TRUE
+           EXPECT STOK-START TO BE 2
+           EXPECT STOK-SIZE TO BE 8
+           EXPECT STOK-POS TO BE 10
+           MOVE "Z,ZZ9.99," TO STOK-LINE
+           MOVE 9 TO STOK-LEN
+           MOVE 1 TO STOK-POS
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-SIZE TO BE 8
+           MOVE "X;" TO STOK-LINE
+           MOVE 2 TO STOK-LEN
+           MOVE 1 TO STOK-POS
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-SIZE TO BE 1
+           MOVE "." TO STOK-LINE
+           MOVE 1 TO STOK-LEN
+           MOVE 1 TO STOK-POS
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-SIZE TO BE 1
+           EXPECT STOK-POS TO BE 2
+
+       TESTCASE "TC-TOK-008 a string that doesn't end, a wrong mode"
+           MOVE "S" TO STOK-MODE
+           MOVE "'abc" TO STOK-LINE
+           MOVE 4 TO STOK-LEN
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-OPEN-STRING TO BE TRUE
+           EXPECT STOK-STRING TO BE TRUE
+           EXPECT STOK-SIZE TO BE 4
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-OK TO BE TRUE
+           EXPECT STOK-END TO BE TRUE
+           MOVE "?" TO STOK-MODE
+           MOVE 1 TO STOK-POS
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-BAD-MODE TO BE TRUE
+           EXPECT STOK-END TO BE TRUE
+           EXPECT STOK-POS TO BE 5
+
+       TESTCASE "TC-TOK-001 END-EXECUTE is a longer word"
+           MOVE "C" TO STOK-MODE
+           MOVE "END-EXECUTE" TO STOK-LINE
+           MOVE 11 TO STOK-LEN
+           MOVE 1 TO STOK-POS
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-SIZE TO BE 11
+
+       TESTCASE "TC-TOK-002 END-EXEC only when all of it is there"
+           MOVE "S" TO STOK-MODE
+           MOVE "END-EXEC" TO STOK-LINE
+           MOVE 8 TO STOK-LEN
+           MOVE 1 TO STOK-POS
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-SIZE TO BE 8
+           MOVE "S" TO STOK-MODE
+           MOVE "END-EXEC" TO STOK-LINE
+           MOVE 7 TO STOK-LEN
+           MOVE 1 TO STOK-POS
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-SIZE TO BE 3
+
+       TESTCASE "TC-TOK-005 a name ends with the line"
+           MOVE "S" TO STOK-MODE
+           MOVE ":A-B" TO STOK-LINE
+           MOVE 3 TO STOK-LEN
+           MOVE 1 TO STOK-POS
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-HOST TO BE TRUE
+           EXPECT STOK-SIZE TO BE 2
+
+       TESTCASE "TC-TOK-006 a colon and a nine"
+           MOVE "S" TO STOK-MODE
+           MOVE ":9" TO STOK-LINE
+           MOVE 2 TO STOK-LEN
+           MOVE 1 TO STOK-POS
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-PUNCT TO BE TRUE
+           EXPECT STOK-SIZE TO BE 1
+
+       TESTCASE "TC-TOK-007 one blank at the end is no token"
+           MOVE "C" TO STOK-MODE
+           MOVE "A " TO STOK-LINE
+           MOVE 2 TO STOK-LEN
+           MOVE 1 TO STOK-POS
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-SIZE TO BE 1
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-END TO BE TRUE
+
+       TESTCASE "TC-TOK-008 a wrong mode is the end, whatever came before"
+           MOVE "C" TO STOK-MODE
+           MOVE "A" TO STOK-LINE
+           MOVE 1 TO STOK-LEN
+           MOVE 1 TO STOK-POS
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-WORD TO BE TRUE
+           MOVE "?" TO STOK-MODE
+           MOVE "A" TO STOK-LINE
+           MOVE 1 TO STOK-LEN
+           MOVE 1 TO STOK-POS
+           PERFORM NEXT-TOKEN
+           EXPECT STOK-END TO BE TRUE
+           EXPECT STOK-BAD-MODE TO BE TRUE

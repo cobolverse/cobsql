@@ -1,0 +1,10 @@
+*> TC-PP-023: free format.
+identification division.
+program-id. free-one.
+data division.
+working-storage section.
+01 total pic s9(5)v99 comp-3.
+01 who pic x(10) value "exec sql".
+procedure division.
+display "before". exec sql select sum(amount) into :total from sales where who = :who end-exec. display total.
+stop run.

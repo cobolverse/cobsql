@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cobsql: EXEC SQL for GnuCOBOL</title>
+<meta name="description" content="Embedded SQL in COBOL, on SQLite and PostgreSQL. The preprocessor is COBOL too, and runs in this page.">
+<meta property="og:title" content="cobsql: EXEC SQL for GnuCOBOL">
+<meta property="og:description" content="Embedded SQL in COBOL, on SQLite and PostgreSQL. The preprocessor is COBOL too, and runs in this page.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23f7f6ee'/%3E%3Cpath d='M0 4h16v4H0zM0 12h16v4H0z' fill='%23bfdcc4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>cobsql</h1>
+  <p class="lede">Write <code>EXEC SQL</code> in COBOL and run it on SQLite or PostgreSQL. The translator is written in COBOL as well, and it is running in this page: change the program and watch.</p>
+  <nav>
+    <a href="https://github.com/cobolverse/cobsql">Source</a>
+    <a href="https://github.com/cobolverse/cobsql/blob/main/docs/SQL.md">What SQL it takes</a>
+    <a href="https://cobolverse.github.io/">cobolverse</a>
+  </nav>
+</header>
+
+<main>
+  <div class="tools">
+    <label for="example">Program</label>
+    <select id="example"></select>
+    <button id="reset" type="button" hidden>Undo my changes</button>
+    <span id="state" role="status" aria-live="polite">Loading the translator&hellip;</span>
+  </div>
+
+  <div class="listings">
+    <section class="listing" aria-labelledby="h-src">
+      <h2 id="h-src">Your program</h2>
+      <div class="paper" id="src-paper">
+        <pre class="numbers" id="src-numbers" aria-hidden="true"></pre>
+        <div class="sheet">
+          <pre id="src-view" aria-hidden="true"></pre>
+          <textarea id="src" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" aria-label="COBOL source with EXEC SQL"></textarea>
+        </div>
+      </div>
+      <ol id="errors" hidden></ol>
+    </section>
+    <section class="listing" aria-labelledby="h-out">
+      <h2 id="h-out">What cobc compiles</h2>
+      <div class="paper" id="out-paper" tabindex="0" aria-label="Translated COBOL">
+        <pre class="numbers" id="out-numbers" aria-hidden="true"></pre>
+        <div class="sheet"><pre id="out-view"></pre></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="run" aria-labelledby="h-run">
+    <div class="run-head">
+      <h2 id="h-run">Run it</h2>
+      <button id="run" type="button" disabled>Run on SQLite</button>
+      <span id="edited" hidden>This runs the program as it came. To run your changes, use <code>cobsql --run</code> on your machine.</span>
+    </div>
+    <div class="outputs">
+      <figure>
+        <figcaption>SQLite <span id="sqlite-v"></span>, in this page</figcaption>
+        <pre id="out-sqlite" class="print">Not run yet.</pre>
+      </figure>
+      <figure>
+        <figcaption>PostgreSQL <span id="pg-v"></span>, recorded when this page was built</figcaption>
+        <pre id="out-pg" class="print"></pre>
+      </figure>
+    </div>
+    <p id="verdict" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="ask" aria-labelledby="h-ask" id="ask" hidden>
+    <h2 id="h-ask">Look in the database</h2>
+    <form id="query">
+      <input id="sql" aria-label="SQL to run on the database the program left" spellcheck="false" autocomplete="off">
+      <button type="submit">Query</button>
+    </form>
+    <div id="rows"></div>
+  </section>
+
+  <section class="yours">
+    <h2>On your machine</h2>
+<pre class="print">sudo apt install gnucobol3 libsqlite3-dev libpq-dev make git
+git clone https://github.com/cobolverse/cobsql &amp;&amp; cd cobsql
+make build &amp;&amp; sudo make install
+COBSQL_DB=sqlite:payroll.db cobsql --run examples/payroll.sqb</pre>
+    <p>The database is chosen when the program runs. Set <code>COBSQL_DB</code> to <code>postgres://user@host/name</code> and the same executable talks to PostgreSQL. <code>SQLCODE</code> has DB2's numbers on both, and money stays decimal on its way in and out.</p>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
